@@ -1,6 +1,6 @@
 <x-tienda-layout>
-    {{-- Redes sociales flotantes --}}
-    <div class="fixed left-3 top-1/3 z-30 hidden md:flex flex-col items-center gap-3 text-helena-oscuro">
+    {{-- Redes sociales flotantes: cápsula clara para que se vean sobre fotos claras u oscuras --}}
+    <div class="fixed left-3 top-1/3 z-30 hidden md:flex flex-col items-center gap-3 rounded-full bg-white/80 px-2 py-3 text-helena-oscuro shadow-md ring-1 ring-black/5 backdrop-blur-sm">
         @include('partials.iconos-redes', ['clase' => 'h-4 w-4'])
     </div>
 
