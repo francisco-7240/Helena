@@ -16,13 +16,13 @@ class CarritoController extends Controller
     {
         $lineas = $this->carrito->lineas();
         $subtotal = $this->carrito->subtotal($lineas);
-        $envio = $this->carrito->envio($subtotal);
 
+        // El envío depende de la ubicación, que se pide al finalizar la compra.
         return view('carrito.index', [
             'lineas' => $lineas,
             'subtotal' => $subtotal,
-            'envio' => $envio,
-            'total' => $subtotal + $envio,
+            'envio' => null,
+            'total' => $subtotal,
         ]);
     }
 

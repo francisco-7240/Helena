@@ -120,18 +120,16 @@ class ContenidoSitioTest extends TestCase
             ->assertSessionHasErrors('nosotros__historia__imagen');
     }
 
-    public function test_la_configuracion_general_cambia_los_datos_de_contacto_y_el_envio(): void
+    public function test_la_configuracion_general_cambia_los_datos_de_contacto(): void
     {
         $this->actingAs($this->admin())->put(route('admin.paginas.update', 'general'), [
             'general__contacto__email' => 'hola@helena.test',
-            'general__envios__envio' => '5000',
         ])->assertSessionHasNoErrors();
 
         // En cada visita real la configuración se aplica al arrancar la aplicación.
         app(Contenidos::class)->aplicarConfiguracion();
 
         $this->assertSame('hola@helena.test', config('tienda.email'));
-        $this->assertEquals(5000, config('tienda.envio'));
         $this->get(route('inicio'))->assertSee('hola@helena.test');
     }
 }

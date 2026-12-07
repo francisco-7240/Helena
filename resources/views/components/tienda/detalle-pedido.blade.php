@@ -35,7 +35,7 @@
         <p class="font-semibold">Envío a</p>
         <p class="mt-1 text-stone-600">
             {{ $pedido->nombre }}<br>
-            {{ $pedido->direccion }}, {{ $pedido->ciudad }} {{ $pedido->codigo_postal }}<br>
+            {{ $pedido->direccion }}, {{ $pedido->ciudad }}{{ $pedido->departamento ? ', '.$pedido->departamento : '' }} {{ $pedido->codigo_postal }}<br>
             {{ $pedido->telefono }} · {{ $pedido->email }}
         </p>
         @if ($pedido->notas)

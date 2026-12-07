@@ -24,6 +24,7 @@ class CheckoutRequest extends FormRequest
             'email' => ['required', 'email', 'max:255'],
             'telefono' => ['required', 'string', 'max:20'],
             'direccion' => ['required', 'string', 'max:255'],
+            'departamento' => ['required', Rule::in(config('colombia.departamentos'))],
             'ciudad' => ['required', 'string', 'max:255'],
             'codigo_postal' => ['nullable', 'string', 'max:10'],
             'notas' => ['nullable', 'string', 'max:1000'],

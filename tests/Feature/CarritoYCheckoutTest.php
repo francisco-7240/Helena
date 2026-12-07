@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Pedido;
 use App\Models\Producto;
+use App\Models\TarifaEnvio;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -22,6 +23,7 @@ class CarritoYCheckoutTest extends TestCase
             'email' => 'ana@example.com',
             'telefono' => '3001234567',
             'direccion' => 'Calle 1 # 2-3',
+            'departamento' => 'Bogotá D.C.',
             'ciudad' => 'Bogotá',
             'metodo_pago' => 'transferencia',
         ];
@@ -59,7 +61,7 @@ class CarritoYCheckoutTest extends TestCase
 
     public function test_el_checkout_crea_el_pedido_y_descuenta_stock(): void
     {
-        config(['tienda.envio' => 10, 'tienda.envio_gratis_desde' => 100]);
+        TarifaEnvio::query()->update(['costo' => 10]);
         $producto = Producto::factory()->conStock(5)->create(['precio' => 30, 'precio_oferta' => 25]);
         $variante = $producto->productoColores->first();
         $usuario = User::factory()->create();
@@ -72,6 +74,7 @@ class CarritoYCheckoutTest extends TestCase
         $respuesta->assertRedirect(route('checkout.confirmacion', $pedido))->assertSessionMissing('carrito');
 
         $this->assertSame($usuario->id, $pedido->user_id);
+        $this->assertSame('Bogotá D.C.', $pedido->departamento);
         $this->assertEquals(50, $pedido->subtotal);
         $this->assertEquals(10, $pedido->envio);
         $this->assertEquals(60, $pedido->total);
@@ -86,15 +89,31 @@ class CarritoYCheckoutTest extends TestCase
         $this->get(route('checkout.confirmacion', $pedido))->assertOk()->assertSee($pedido->codigo);
     }
 
-    public function test_el_envio_es_gratis_desde_el_monto_configurado(): void
+    public function test_el_envio_se_cobra_segun_la_ubicacion_y_nunca_es_gratis(): void
     {
-        config(['tienda.envio' => 10, 'tienda.envio_gratis_desde' => 100]);
-        $variante = Producto::factory()->conStock(5)->create(['precio' => 60])->productoColores->first();
+        TarifaEnvio::query()->update(['costo' => 15000]);
+        TarifaEnvio::create(['departamento' => 'Huila', 'ciudad' => null, 'costo' => 9000]);
+        TarifaEnvio::create(['departamento' => 'Huila', 'ciudad' => 'Neiva', 'costo' => 5000]);
+        $variante = Producto::factory()->conStock(10)->create(['precio' => 500000, 'precio_oferta' => null])->productoColores->first();
 
-        $this->withSession(['carrito' => [$variante->id => 2]])
-            ->post(route('checkout.store'), $this->datosEnvio());
+        foreach ([['Huila', '  neíva ', 5000], ['Huila', 'Pitalito', 9000], ['Antioquia', 'Medellín', 15000]] as [$departamento, $ciudad, $esperado]) {
+            $this->withSession(['carrito' => [$variante->id => 1]])
+                ->post(route('checkout.store'), [...$this->datosEnvio(), 'departamento' => $departamento, 'ciudad' => $ciudad])
+                ->assertSessionHasNoErrors();
 
-        $this->assertEquals(0, Pedido::sole()->envio);
+            $pedido = Pedido::latest('id')->first();
+            $this->assertEquals($esperado, $pedido->envio, "{$ciudad}, {$departamento}");
+            $this->assertEquals(500000 + $esperado, $pedido->total);
+        }
+    }
+
+    public function test_el_checkout_exige_un_departamento_valido(): void
+    {
+        $variante = Producto::factory()->conStock()->create()->productoColores->first();
+
+        $this->withSession(['carrito' => [$variante->id => 1]])
+            ->post(route('checkout.store'), [...$this->datosEnvio(), 'departamento' => 'Narnia'])
+            ->assertSessionHasErrors('departamento');
     }
 
     public function test_el_checkout_falla_si_no_hay_stock_suficiente(): void

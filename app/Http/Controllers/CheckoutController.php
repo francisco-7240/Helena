@@ -6,6 +6,7 @@ use App\Http\Requests\CheckoutRequest;
 use App\Models\Pedido;
 use App\Models\ProductoColor;
 use App\Services\Carrito;
+use App\Services\Envios;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function __construct(private Carrito $carrito) {}
+    public function __construct(private Carrito $carrito, private Envios $envios) {}
 
     public function create(Request $request): View|RedirectResponse
     {
@@ -24,14 +25,11 @@ class CheckoutController extends Controller
             return redirect()->route('carrito.index');
         }
 
-        $subtotal = $this->carrito->subtotal($lineas);
-        $envio = $this->carrito->envio($subtotal);
-
         return view('checkout.create', [
             'lineas' => $lineas,
-            'subtotal' => $subtotal,
-            'envio' => $envio,
-            'total' => $subtotal + $envio,
+            'subtotal' => $this->carrito->subtotal($lineas),
+            'tarifas' => $this->envios->paraFormulario(),
+            'departamentos' => config('colombia.departamentos'),
             'usuario' => $request->user(),
         ]);
     }
@@ -79,7 +77,7 @@ class CheckoutController extends Controller
             }
 
             $subtotal = round(array_sum(array_column($items, 'subtotal')), 2);
-            $envio = $this->carrito->envio($subtotal);
+            $envio = $this->envios->costo($request->validated('departamento'), $request->validated('ciudad'));
 
             $pedido = Pedido::create([
                 ...$request->validated(),

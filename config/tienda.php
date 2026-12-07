@@ -32,11 +32,6 @@ return [
         'whatsapp' => env('TIENDA_WHATSAPP', '573136451501'),
     ],
 
-    // Costo de envío fijo y monto a partir del cual el envío es gratis.
-    'envio' => (float) env('TIENDA_ENVIO', 12000),
-
-    'envio_gratis_desde' => (float) env('TIENDA_ENVIO_GRATIS_DESDE', 150000),
-
     'productos_por_pagina' => 12,
 
 ];

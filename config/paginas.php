@@ -327,13 +327,6 @@ return [
                     'whatsapp' => ['etiqueta' => 'Número de WhatsApp (con indicativo, sin +)', 'tipo' => 'texto', 'defecto' => null, 'config' => 'tienda.redes.whatsapp'],
                 ],
             ],
-            'envios' => [
-                'titulo' => 'Envíos',
-                'campos' => [
-                    'envio' => ['etiqueta' => 'Costo de envío', 'tipo' => 'numero', 'defecto' => null, 'config' => 'tienda.envio'],
-                    'envio_gratis_desde' => ['etiqueta' => 'Envío gratis desde', 'tipo' => 'numero', 'defecto' => null, 'config' => 'tienda.envio_gratis_desde'],
-                ],
-            ],
         ],
     ],
 

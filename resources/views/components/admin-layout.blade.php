@@ -18,6 +18,7 @@
                 ['admin.productos.index', 'admin.productos.*', 'Productos'],
                 ['admin.categorias.index', 'admin.categorias.*', 'Categorías'],
                 ['admin.marcas.index', 'admin.marcas.*', 'Marcas'],
+                ['admin.envios.index', 'admin.envios.*', 'Envíos'],
                 ['admin.paginas.index', 'admin.paginas.*', 'Contenido del sitio'],
                 ['admin.carrusel.index', 'admin.carrusel.*', 'Banners de inicio'],
                 ['admin.historia.index', 'admin.historia.*', 'Nuestra historia'],

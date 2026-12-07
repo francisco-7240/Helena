@@ -8,7 +8,26 @@
             </p>
         @endguest
 
-        <form method="POST" action="{{ route('checkout.store') }}" class="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
+        <form method="POST" action="{{ route('checkout.store') }}" class="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]"
+              x-data="{
+                  tarifas: @js($tarifas),
+                  subtotal: {{ $subtotal }},
+                  departamento: @js(old('departamento', '')),
+                  ciudad: @js(old('ciudad', '')),
+                  normalizar(texto) {
+                      return (texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+                  },
+                  {{-- Misma regla que el servidor: ciudad, luego departamento, luego tarifa general --}}
+                  get envio() {
+                      if (! this.departamento) { return null; }
+                      const d = this.normalizar(this.departamento);
+                      const c = this.normalizar(this.ciudad);
+                      return this.tarifas.ciudades[d + '|' + c] ?? this.tarifas.departamentos[d] ?? this.tarifas.general;
+                  },
+                  dinero(valor) {
+                      return @js(config('tienda.moneda')) + ' ' + Number(valor).toLocaleString('es-CO', { minimumFractionDigits: {{ (int) config('tienda.decimales') }}, maximumFractionDigits: {{ (int) config('tienda.decimales') }} });
+                  },
+              }">
             @csrf
             <div class="space-y-8">
                 <section class="rounded-xl bg-white p-6 shadow-sm">
@@ -35,8 +54,18 @@
                             <x-input-error :messages="$errors->get('direccion')" class="mt-1" />
                         </div>
                         <div>
-                            <x-input-label for="ciudad" value="Ciudad" />
-                            <x-text-input id="ciudad" name="ciudad" class="mt-1 block w-full" :value="old('ciudad')" required />
+                            <x-input-label for="departamento" value="Departamento" />
+                            <select id="departamento" name="departamento" x-model="departamento" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="">Selecciona…</option>
+                                @foreach ($departamentos as $departamento)
+                                    <option value="{{ $departamento }}" @selected(old('departamento') === $departamento)>{{ $departamento }}</option>
+                                @endforeach
+                            </select>
+                            <x-input-error :messages="$errors->get('departamento')" class="mt-1" />
+                        </div>
+                        <div>
+                            <x-input-label for="ciudad" value="Ciudad o municipio" />
+                            <x-text-input id="ciudad" name="ciudad" x-model.debounce.300ms="ciudad" class="mt-1 block w-full" :value="old('ciudad')" required />
                             <x-input-error :messages="$errors->get('ciudad')" class="mt-1" />
                         </div>
                         <div>
@@ -81,9 +110,20 @@
                         </li>
                     @endforeach
                 </ul>
-                <div class="mt-4 border-t border-stone-200 pt-4">
-                    <x-tienda.resumen :subtotal="$subtotal" :envio="$envio" :total="$total" />
-                </div>
+                <dl class="mt-4 space-y-3 border-t border-stone-200 pt-4 text-sm" aria-live="polite">
+                    <div class="flex justify-between">
+                        <dt class="text-stone-600">Subtotal</dt>
+                        <dd>@precio($subtotal)</dd>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <dt class="text-stone-600">Envío</dt>
+                        <dd class="text-right" :class="envio === null && 'text-stone-500'" x-text="envio === null ? 'Elige tu departamento' : dinero(envio)">Elige tu departamento</dd>
+                    </div>
+                    <div class="flex justify-between border-t border-stone-200 pt-3 text-base font-semibold">
+                        <dt>Total</dt>
+                        <dd x-text="dinero(subtotal + (envio ?? 0))">@precio($subtotal)</dd>
+                    </div>
+                </dl>
                 <button class="mt-6 w-full rounded-full bg-helena-oscuro px-6 py-3 text-sm font-semibold text-white hover:bg-helena-verde">Confirmar pedido</button>
             </aside>
         </form>

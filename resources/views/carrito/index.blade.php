@@ -49,9 +49,7 @@
                     <div class="mt-4">
                         <x-tienda.resumen :subtotal="$subtotal" :envio="$envio" :total="$total" />
                     </div>
-                    @if ($envio > 0)
-                        <p class="mt-3 text-xs text-stone-500">Agrega @precio(config('tienda.envio_gratis_desde') - $subtotal) más y obtén envío gratis.</p>
-                    @endif
+                    <p class="mt-3 text-xs text-stone-500">El costo de envío se calcula al finalizar la compra, según tu departamento y ciudad.</p>
                     <a href="{{ route('checkout.create') }}" class="mt-6 block rounded-full bg-helena-oscuro px-6 py-3 text-center text-sm font-semibold text-white hover:bg-helena-verde">Finalizar compra</a>
                     <form method="POST" action="{{ route('carrito.vaciar') }}" class="mt-3 text-center">
                         @csrf

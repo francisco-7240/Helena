@@ -34,6 +34,7 @@ class Pedido extends Model
         'telefono',
         'direccion',
         'ciudad',
+        'departamento',
         'codigo_postal',
         'notas',
         'metodo_pago',

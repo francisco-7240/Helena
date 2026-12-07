@@ -110,15 +110,6 @@ class Carrito
         return round(($lineas ?? $this->lineas())->sum('subtotal'), 2);
     }
 
-    public function envio(float $subtotal): float
-    {
-        if ($subtotal <= 0 || $subtotal >= config('tienda.envio_gratis_desde')) {
-            return 0.0;
-        }
-
-        return (float) config('tienda.envio');
-    }
-
     private function guardar(array $contenido): void
     {
         $this->session->put(self::CLAVE, array_filter($contenido, fn ($c) => $c > 0));

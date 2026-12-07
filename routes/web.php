@@ -55,6 +55,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('productos', Admin\ProductoController::class)->except('show')->parameters(['productos' => 'producto']);
     Route::resource('pedidos', Admin\PedidoController::class)->only(['index', 'show', 'update'])->parameters(['pedidos' => 'pedido']);
 
+    Route::resource('envios', Admin\EnvioController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['envios' => 'tarifa']);
     Route::resource('historia', Admin\HistoriaController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['historia' => 'hito']);
     Route::resource('carrusel', Admin\CarruselController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['carrusel' => 'imagen']);
 
