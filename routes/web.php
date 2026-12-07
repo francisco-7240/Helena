@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 // Tienda pública
 Route::get('/', [TiendaController::class, 'inicio'])->name('inicio');
-Route::view('/nosotros', 'tienda.nosotros')->name('nosotros');
+Route::get('/nosotros', [TiendaController::class, 'nosotros'])->name('nosotros');
 Route::view('/autocuidado', 'tienda.autocuidado')->name('autocuidado');
 Route::get('/cuidado-capilar', [TiendaController::class, 'cuidadoCapilar'])->name('cuidado-capilar');
 Route::get('/tienda', [TiendaController::class, 'catalogo'])->name('tienda.catalogo');
@@ -55,6 +55,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('productos', Admin\ProductoController::class)->except('show')->parameters(['productos' => 'producto']);
     Route::resource('pedidos', Admin\PedidoController::class)->only(['index', 'show', 'update'])->parameters(['pedidos' => 'pedido']);
 
+    Route::resource('historia', Admin\HistoriaController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['historia' => 'hito']);
     Route::resource('carrusel', Admin\CarruselController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['carrusel' => 'imagen']);
 
     Route::get('paginas', [Admin\PaginaController::class, 'index'])->name('paginas.index');

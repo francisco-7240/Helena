@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CarruselImagen;
 use App\Models\Categoria;
+use App\Models\HistoriaHito;
 use App\Models\Marca;
 use App\Models\Producto;
 use Illuminate\Http\Request;
@@ -23,6 +24,11 @@ class TiendaController extends Controller
         $carrusel = CarruselImagen::visibles()->get();
 
         return view('tienda.inicio', compact('productos', 'carrusel'));
+    }
+
+    public function nosotros(): View
+    {
+        return view('tienda.nosotros', ['hitos' => HistoriaHito::visibles()->get()]);
     }
 
     /**

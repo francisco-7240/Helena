@@ -147,20 +147,13 @@ return [
                     'imagen' => $imagen('Imagen', 'storage/recursos/nosotros-historia.png'),
                 ],
             ],
-            'filosofia' => [
-                'titulo' => 'Nuestra filosofía',
+            'linea_tiempo' => [
+                'titulo' => 'Nuestra historia (las etapas se editan en Admin → Nuestra historia)',
                 'campos' => [
-                    'etiqueta' => $texto('Texto pequeño superior', 'Nuestra filosofía'),
-                    'titulo' => $parrafo('Título', 'Cuidarte es una forma de'),
-                    'destacado' => $texto('Título destacado (en verde, en la misma línea)', 'amarte.'),
-                    'texto' => $parrafo('Texto', 'Para nosotras, el autocuidado empieza cuando decides escucharte, reconocer lo que necesitas y elegir conscientemente cómo cuidarte.'),
-                    'firma' => $texto('Frase en negrita', 'Me cuido. Me amo.'),
-                    ...$lista('principio', [
-                        ['titulo' => 'Ingredientes conscientes', 'texto' => 'Priorizamos ingredientes de origen natural y vegetal y procuramos reducir al máximo el uso de componentes sintéticos.'],
-                        ['titulo' => 'Calidad sin atajos', 'texto' => 'Buscamos desarrollar productos efectivos, agradables de usar y elaborados con cuidado.'],
-                        ['titulo' => 'Transparencia', 'texto' => 'Preferimos hablar con honestidad sobre lo que nuestros productos son y lo que pueden ofrecer.'],
-                        ['titulo' => 'Coherencia', 'texto' => 'Nuestros productos deben reflejar los principios en los que creemos.'],
-                    ], ['titulo' => 'parrafo', 'texto' => 'parrafo']),
+                    'etiqueta' => $texto('Texto pequeño superior', 'Nuestra historia'),
+                    'titulo' => $parrafo('Título', 'Así hemos'),
+                    'destacado' => $texto('Título destacado (en verde, en la misma línea)', 'crecido contigo.'),
+                    'texto' => $parrafo('Texto', 'Cada etapa de Helena Baüt nace de escucharte y de cuidar lo que ponemos en cada producto.'),
                 ],
             ],
             'mas_alla' => [

@@ -20,6 +20,7 @@
                 ['admin.marcas.index', 'admin.marcas.*', 'Marcas'],
                 ['admin.paginas.index', 'admin.paginas.*', 'Contenido del sitio'],
                 ['admin.carrusel.index', 'admin.carrusel.*', 'Banners de inicio'],
+                ['admin.historia.index', 'admin.historia.*', 'Nuestra historia'],
                 ['admin.usuarios.index', 'admin.usuarios.*', 'Usuarios'],
             ];
         @endphp

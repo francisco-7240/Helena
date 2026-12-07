@@ -28,25 +28,49 @@
         </div>
     </section>
 
-    {{-- Nuestra filosofía --}}
+    {{-- Nuestra historia: línea de tiempo (etapas en Admin → Nuestra historia) --}}
     <section class="relative mt-12 overflow-hidden bg-gradient-to-br from-helena-crema via-[#f1e2d4] to-helena-arena">
         @include('partials.hojas', ['clase' => 'pointer-events-none absolute -right-10 bottom-0 h-[30rem] w-[30rem] opacity-40'])
         <div class="relative max-w-6xl mx-auto px-6 sm:px-12 py-24">
-            <p class="text-xs sm:text-sm font-medium text-helena-oscuro">{{ contenido('nosotros.filosofia.etiqueta') }}</p>
-            <h2 class="mt-6 font-serif italic text-4xl sm:text-5xl lg:text-6xl"><x-contenido.titulo clave="nosotros.filosofia" etiqueta="span" clase-destacado="text-helena-verde" en-linea /></h2>
-            <p class="mt-4 max-w-3xl text-sm sm:text-base leading-relaxed text-helena-oscuro">{{ contenido_html('nosotros.filosofia.texto') }}</p>
-            <p class="mt-1 text-xs font-semibold text-helena-oscuro">{{ contenido('nosotros.filosofia.firma') }}</p>
-
-            <div class="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach (range(1, 4) as $n)
-                    <article class="max-w-[13rem]">
-                        <div class="h-px w-28 bg-helena-oscuro/30"></div>
-                        <p class="mt-6 text-xl font-semibold text-helena-verde">{{ str_pad($n, 2, '0', STR_PAD_LEFT) }}</p>
-                        <h3 class="mt-4 font-serif italic text-2xl leading-tight">{{ contenido_html('nosotros.filosofia.titulo_'.$n) }}</h3>
-                        <p class="mt-3 text-sm sm:text-base leading-relaxed text-helena-oscuro/70">{{ contenido_html('nosotros.filosofia.texto_'.$n) }}</p>
-                    </article>
-                @endforeach
+            <div class="text-center">
+                <p class="text-xs sm:text-sm font-medium uppercase tracking-[0.3em] text-helena-verde">{{ contenido('nosotros.linea_tiempo.etiqueta') }}</p>
+                <h2 class="mt-4 font-serif italic text-4xl sm:text-5xl lg:text-6xl"><x-contenido.titulo clave="nosotros.linea_tiempo" etiqueta="span" clase-destacado="text-helena-verde" en-linea /></h2>
+                <p class="mx-auto mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-helena-oscuro/80">{{ contenido_html('nosotros.linea_tiempo.texto') }}</p>
             </div>
+
+            @if ($hitos->isNotEmpty())
+                <ol class="relative mt-16">
+                    {{-- Línea vertical: a la izquierda en el celular, al centro en computador --}}
+                    <span class="absolute left-4 top-2 bottom-2 w-px bg-helena-verde/30 md:left-1/2 md:-translate-x-1/2" aria-hidden="true"></span>
+
+                    @foreach ($hitos as $hito)
+                        @php($izquierda = $loop->even)
+                        <li class="relative pl-12 pb-14 last:pb-0 md:grid md:grid-cols-2 md:gap-16 md:pl-0">
+                            {{-- Punto sobre la línea --}}
+                            <span class="absolute left-4 top-1 flex h-4 w-4 -translate-x-1/2 items-center justify-center rounded-full bg-helena-verde ring-4 ring-helena-crema md:left-1/2" aria-hidden="true"></span>
+
+                            {{-- Texto --}}
+                            <div @class(['md:pt-0', 'md:col-start-2 md:row-start-1' => ! $izquierda, 'md:col-start-1 md:row-start-1 md:text-right' => $izquierda])>
+                                <p class="text-sm font-semibold uppercase tracking-[0.2em] text-helena-verde">{{ $hito->etiqueta }}</p>
+                                <h3 class="mt-2 font-serif italic text-3xl leading-tight">{{ $hito->titulo }}</h3>
+                                @if ($hito->texto)
+                                    <p @class(['mt-3 max-w-md text-sm sm:text-base leading-relaxed text-helena-oscuro/75', 'md:ml-auto' => $izquierda])>{!! nl2br(e($hito->texto), false) !!}</p>
+                                @endif
+                            </div>
+
+                            {{-- Foto --}}
+                            <div @class(['mt-5 md:mt-0', 'md:col-start-1 md:row-start-1' => ! $izquierda, 'md:col-start-2 md:row-start-1' => $izquierda])>
+                                @if ($hito->imagenUrl())
+                                    <img src="{{ $hito->imagenUrl() }}" alt="{{ $hito->titulo }}" loading="lazy"
+                                         @class(['aspect-[4/3] w-full max-w-md rounded-xl object-cover shadow-sm', 'md:ml-auto' => ! $izquierda])>
+                                @else
+                                    <div @class(['aspect-[4/3] w-full max-w-md rounded-xl bg-gradient-to-br from-helena-arena via-white/60 to-[#e6d6c8]', 'md:ml-auto' => ! $izquierda]) aria-hidden="true"></div>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
         </div>
     </section>
 

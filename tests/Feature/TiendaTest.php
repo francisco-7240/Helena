@@ -80,7 +80,7 @@ class TiendaTest extends TestCase
         $this->get(route('nosotros'))
             ->assertOk()
             ->assertSee('Nacimos para')
-            ->assertSee('Cuidarte es una forma de');
+            ->assertSee('Nuestra historia');
     }
 
     public function test_la_pagina_autocuidado_se_muestra(): void
