@@ -68,7 +68,7 @@
                             </div>
                             <h3 class="mt-4 font-serif text-2xl leading-tight group-hover:text-helena-verde">{{ $producto->nombre }}</h3>
                             <p class="mx-auto mt-2 line-clamp-3 min-h-[3lh] max-w-[15rem] text-sm sm:text-base leading-relaxed text-helena-oscuro/80" title="{{ $producto->descripcion }}">{{ $producto->descripcion }}</p>
-                            <p class="mt-auto pt-2 text-sm font-medium">@precio($producto->precioFinal())</p>
+                            <x-tienda.precio :producto="$producto" class="mt-auto block pt-2 text-sm" />
                         </a>
                     @endforeach
                 </div>

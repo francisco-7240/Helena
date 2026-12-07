@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductoRequest;
 use App\Models\Categoria;
-use App\Models\Color;
 use App\Models\Marca;
 use App\Models\Producto;
 use App\Support\ArchivoSubido;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -55,7 +55,7 @@ class ProductoController extends Controller
 
     public function edit(Producto $producto): View
     {
-        $producto->load(['productoColores.color', 'imagenes']);
+        $producto->load(['productoColores', 'imagenes']);
 
         return $this->formulario($producto);
     }
@@ -73,7 +73,10 @@ class ProductoController extends Controller
 
     public function destroy(Producto $producto): RedirectResponse
     {
-        $rutas = $producto->imagenes()->pluck('imagen')->all();
+        $rutas = [
+            ...$producto->imagenes()->pluck('imagen')->all(),
+            ...$producto->productoColores()->whereNotNull('imagen')->pluck('imagen')->all(),
+        ];
 
         $producto->delete();
         Storage::disk('public')->delete($rutas);
@@ -87,7 +90,6 @@ class ProductoController extends Controller
             'producto' => $producto,
             'categorias' => Categoria::orderBy('nombre')->get(),
             'marcas' => Marca::orderBy('nombre')->get(),
-            'colores' => Color::orderBy('nombre')->get(),
         ]);
     }
 
@@ -103,21 +105,44 @@ class ProductoController extends Controller
     }
 
     /**
-     * @param  array<int, array{id?: int|null, color_id?: int|null, stock: int}>  $variantes
+     * Crea, actualiza y elimina las variantes (tamaños) del producto, con su imagen opcional.
+     *
+     * @param  array<int, array{id?: int|null, tamano?: string|null, precio?: string|null, precio_oferta?: string|null, stock: int, imagen?: UploadedFile|null, quitar_imagen?: bool|null}>  $variantes
      */
     private function sincronizarVariantes(Producto $producto, array $variantes): void
     {
         $conservar = [];
 
-        foreach (array_values($variantes) as $i => $datos) {
-            $variante = $producto->productoColores()->updateOrCreate(
-                ['color_id' => $datos['color_id'] ?? null],
-                ['stock' => $datos['stock'], 'es_predeterminado' => $i === 0],
-            );
+        foreach (array_values($variantes) as $posicion => $datos) {
+            $variante = isset($datos['id']) ? $producto->productoColores()->find($datos['id']) : null;
+            $variante ??= $producto->productoColores()->make();
+
+            $variante->fill([
+                'color_id' => null,
+                'tamano' => filled($datos['tamano'] ?? null) ? trim($datos['tamano']) : null,
+                'precio' => $datos['precio'] ?? null,
+                'precio_oferta' => $datos['precio_oferta'] ?? null,
+                'stock' => $datos['stock'],
+                'es_predeterminado' => $posicion === 0,
+            ]);
+
+            $nuevaImagen = $datos['imagen'] ?? null;
+            if ($nuevaImagen instanceof UploadedFile || ! empty($datos['quitar_imagen'])) {
+                if ($variante->imagen) {
+                    Storage::disk('public')->delete($variante->imagen);
+                }
+                $variante->imagen = $nuevaImagen instanceof UploadedFile
+                    ? ArchivoSubido::guardarConNombreOriginal($nuevaImagen, "productos/{$producto->id}/tamanos")
+                    : null;
+            }
+
+            $variante->save();
             $conservar[] = $variante->id;
         }
 
-        $producto->productoColores()->whereNotIn('id', $conservar)->delete();
+        $eliminadas = $producto->productoColores()->whereNotIn('id', $conservar)->get();
+        Storage::disk('public')->delete($eliminadas->pluck('imagen')->filter()->all());
+        $producto->productoColores()->whereKey($eliminadas->modelKeys())->delete();
     }
 
     private function guardarImagenes(Producto $producto, ProductoRequest $request): void

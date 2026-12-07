@@ -86,14 +86,14 @@ class Carrito
     {
         $contenido = $this->contenido();
 
-        $variantes = ProductoColor::with(['producto.imagenes', 'color'])
+        $variantes = ProductoColor::with('producto.imagenes')
             ->whereIn('id', array_keys($contenido))
             ->get()
             ->filter(fn (ProductoColor $v) => $v->producto?->estado);
 
         return $variantes->map(function (ProductoColor $variante) use ($contenido) {
             $cantidad = $contenido[$variante->id];
-            $precio = $variante->producto->precioFinal();
+            $precio = $variante->precioFinal();
 
             return (object) [
                 'variante' => $variante,

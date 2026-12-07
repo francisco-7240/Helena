@@ -138,4 +138,21 @@ class CarritoYCheckoutTest extends TestCase
 
         $this->actingAs($cliente)->get(route('pedidos.show', $ajeno))->assertNotFound();
     }
+
+    public function test_el_pedido_usa_el_precio_y_el_tamano_de_la_variante_elegida(): void
+    {
+        $producto = Producto::factory()->create(['precio' => 30, 'precio_oferta' => null]);
+        $grande = $producto->productoColores()->create(['tamano' => '500 ml', 'precio' => 50, 'precio_oferta' => 45, 'stock' => 5]);
+
+        $this->withSession(['carrito' => [$grande->id => 2]])
+            ->post(route('checkout.store'), $this->datosEnvio())
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('pedido_items', [
+            'producto_color_id' => $grande->id,
+            'nombre_color' => '500 ml',
+            'precio' => 45,
+            'subtotal' => 90,
+        ]);
+    }
 }

@@ -19,7 +19,7 @@ class DashboardController extends Controller
             'productosActivos' => Producto::activos()->count(),
             'clientesRegistrados' => User::count(),
             'ultimosPedidos' => Pedido::latest()->take(8)->get(),
-            'pocoStock' => ProductoColor::with(['producto', 'color'])->where('stock', '<=', 3)->orderBy('stock')->take(8)->get(),
+            'pocoStock' => ProductoColor::with('producto')->where('stock', '<=', 3)->orderBy('stock')->take(8)->get(),
         ]);
     }
 }

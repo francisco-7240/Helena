@@ -100,9 +100,14 @@
                             </h3>
                             {{-- Descripción siempre de dos líneas, para que precio y botón queden alineados --}}
                             <p class="mt-1 line-clamp-2 min-h-[2lh] text-sm leading-relaxed text-helena-oscuro/60" title="{{ $producto->descripcion }}">{{ $producto->descripcion }}</p>
-                            <p class="mt-auto pt-2 text-sm font-medium">@precio($producto->precioFinal())</p>
+                            <x-tienda.precio :producto="$producto" class="mt-auto block pt-2 text-sm" />
                             <div class="mt-3">
-                                @if ($variante)
+                                @if ($variante && $producto->productoColores->count() > 1)
+                                    <a href="{{ route('tienda.producto', $producto) }}" class="group inline-flex items-center gap-2 rounded-full bg-helena-verde px-4 py-1.5 text-xs text-white transition hover:bg-helena-verde-oscuro">
+                                        Elegir tamaño
+                                        <svg class="h-2.5 w-4 transition group-hover:translate-x-0.5" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h18M13 1l5 5-5 5"/></svg>
+                                    </a>
+                                @elseif ($variante)
                                     <form method="POST" action="{{ route('carrito.agregar') }}">
                                         @csrf
                                         <input type="hidden" name="producto_color_id" value="{{ $variante->id }}">

@@ -21,10 +21,6 @@ class ProductoRequest extends FormRequest
             'slug' => Str::slug($this->input('slug') ?: $this->input('nombre', '')),
             'estado' => $this->boolean('estado'),
             'destacado' => $this->boolean('destacado'),
-            'variantes' => array_values(array_filter(
-                $this->input('variantes', []),
-                fn ($v) => is_array($v) && ($v['stock'] ?? '') !== ''
-            )),
         ]);
     }
 
@@ -46,10 +42,14 @@ class ProductoRequest extends FormRequest
             'precio_oferta' => ['nullable', 'numeric', 'min:0', 'lt:precio'],
             'estado' => ['boolean'],
             'destacado' => ['boolean'],
-            'variantes' => ['required', 'array', 'min:1'],
+            'variantes' => ['required', 'array', 'min:1', 'max:20'],
             'variantes.*.id' => ['nullable', 'integer'],
-            'variantes.*.color_id' => ['nullable', 'integer', 'exists:colores,id', 'distinct'],
+            'variantes.*.tamano' => ['nullable', 'string', 'max:60', 'distinct:ignore_case'],
+            'variantes.*.precio' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'variantes.*.precio_oferta' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'variantes.*.stock' => ['required', 'integer', 'min:0'],
+            'variantes.*.imagen' => ['nullable', 'image', 'max:4096'],
+            'variantes.*.quitar_imagen' => ['nullable', 'boolean'],
             'imagenes' => ['nullable', 'array', 'max:10'],
             'imagenes.*' => ['image', 'max:4096'],
             'eliminar_imagenes' => ['nullable', 'array'],
@@ -62,10 +62,19 @@ class ProductoRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                $sinColor = collect($this->input('variantes', []))->filter(fn ($v) => empty($v['color_id']))->count();
+                $variantes = $this->input('variantes', []);
 
-                if ($sinColor > 1) {
-                    $validator->errors()->add('variantes', 'Sólo puede haber una variante sin color.');
+                if (count($variantes) > 1 && collect($variantes)->contains(fn ($v) => blank($v['tamano'] ?? null))) {
+                    $validator->errors()->add('variantes', 'Si el producto tiene varios tamaños, escribe el nombre de cada uno (por ejemplo 250 ml).');
+                }
+
+                foreach ($variantes as $indice => $variante) {
+                    $oferta = $variante['precio_oferta'] ?? null;
+                    $precio = filled($variante['precio'] ?? null) ? $variante['precio'] : $this->input('precio');
+
+                    if (filled($oferta) && is_numeric($oferta) && is_numeric($precio) && (float) $oferta >= (float) $precio) {
+                        $validator->errors()->add("variantes.{$indice}.precio_oferta", 'El precio de oferta de cada tamaño debe ser menor que su precio.');
+                    }
                 }
             },
         ];
@@ -81,8 +90,11 @@ class ProductoRequest extends FormRequest
             'marca_id' => 'marca',
             'precio_oferta' => 'precio de oferta',
             'variantes' => 'variantes',
+            'variantes.*.tamano' => 'tamaño',
+            'variantes.*.precio' => 'precio del tamaño',
+            'variantes.*.precio_oferta' => 'precio de oferta del tamaño',
             'variantes.*.stock' => 'stock',
-            'variantes.*.color_id' => 'color',
+            'variantes.*.imagen' => 'imagen del tamaño',
         ];
     }
 }

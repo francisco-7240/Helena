@@ -1,7 +1,25 @@
 @php
-    $variantes = old('variantes', $producto->exists
-        ? $producto->productoColores->map(fn ($v) => ['color_id' => $v->color_id, 'stock' => $v->stock])->values()->all()
-        : [['color_id' => null, 'stock' => 0]]);
+    $existentes = $producto->exists ? $producto->productoColores->sortByDesc('es_predeterminado')->values() : collect();
+    $filaDesde = fn ($v) => [
+        'id' => $v->id,
+        'tamano' => $v->tamano,
+        'precio' => $v->precio,
+        'precio_oferta' => $v->precio_oferta,
+        'stock' => $v->stock,
+        'imagen_url' => $v->imagenUrl(),
+    ];
+
+    // Si la validación falló se recuperan los datos escritos; la imagen actual se toma de la variante guardada.
+    $variantes = old('variantes')
+        ? collect(old('variantes'))->map(fn ($fila) => [
+            ...$fila,
+            'imagen_url' => isset($fila['id']) ? $existentes->firstWhere('id', $fila['id'])?->imagenUrl() : null,
+        ])->values()->all()
+        : ($existentes->isNotEmpty()
+            ? $existentes->map($filaDesde)->all()
+            : [['id' => null, 'tamano' => '', 'precio' => '', 'precio_oferta' => '', 'stock' => 0, 'imagen_url' => null]]);
+
+    $variantes = collect($variantes)->values()->map(fn ($fila, $i) => [...$fila, 'uid' => $i + 1])->all();
 @endphp
 <x-admin-layout :titulo="$producto->exists ? 'Editar producto' : 'Nuevo producto'">
     @if ($producto->exists)
@@ -38,23 +56,58 @@
                 </div>
             </section>
 
-            <section class="rounded-xl bg-white p-6 shadow-sm" x-data="{ filas: @js($variantes) }">
+            <section class="rounded-xl bg-white p-6 shadow-sm"
+                     x-data="{ filas: @js($variantes), siguiente: {{ count($variantes) + 1 }} }">
                 <div class="flex items-center justify-between">
-                    <h2 class="font-semibold">Variantes e inventario</h2>
-                    <button type="button" @click="filas.push({ color_id: '', stock: 0 })" class="text-sm text-rose-700 hover:underline">+ Agregar color</button>
+                    <h2 class="font-semibold">Tamaños, precios e inventario</h2>
+                    <button type="button" @click="filas.push({ uid: siguiente++, id: null, tamano: '', precio: '', precio_oferta: '', stock: 0, imagen_url: null })"
+                            class="text-sm text-rose-700 hover:underline">+ Agregar tamaño</button>
                 </div>
-                <p class="mt-1 text-xs text-stone-500">Deja el color en «Sin color» si el producto tiene una sola variante.</p>
-                <div class="mt-4 space-y-3">
-                    <template x-for="(fila, i) in filas" :key="i">
-                        <div class="flex items-center gap-3">
-                            <select :name="`variantes[${i}][color_id]`" x-model="fila.color_id" class="flex-1 rounded-md border-gray-300 text-sm">
-                                <option value="">Sin color</option>
-                                @foreach ($colores as $color)
-                                    <option value="{{ $color->id }}">{{ $color->nombre }}</option>
-                                @endforeach
-                            </select>
-                            <input type="number" min="0" :name="`variantes[${i}][stock]`" x-model="fila.stock" class="w-28 rounded-md border-gray-300 text-sm" placeholder="Stock">
-                            <button type="button" @click="filas.splice(i, 1)" x-show="filas.length > 1" class="text-stone-400 hover:text-rose-700" aria-label="Quitar">✕</button>
+                <p class="mt-1 text-xs text-stone-500">
+                    Si el producto tiene un solo tamaño, puedes dejar el nombre vacío. Si dejas vacío el precio de un tamaño,
+                    usa el precio general del producto. La imagen es opcional: si un tamaño no tiene, se muestra la imagen principal.
+                </p>
+
+                <div class="mt-4 space-y-4">
+                    <template x-for="(fila, i) in filas" :key="fila.uid">
+                        <div class="rounded-lg border border-stone-200 p-4">
+                            <input type="hidden" :name="`variantes[${i}][id]`" :value="fila.id ?? ''">
+
+                            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                                <label class="text-xs font-medium text-stone-600">Tamaño
+                                    <input type="text" :name="`variantes[${i}][tamano]`" x-model="fila.tamano" placeholder="Ej: 250 ml"
+                                           class="mt-1 block w-full rounded-md border-gray-300 text-sm">
+                                </label>
+                                <label class="text-xs font-medium text-stone-600">Precio
+                                    <input type="number" step="0.01" min="0" :name="`variantes[${i}][precio]`" x-model="fila.precio" placeholder="Precio general"
+                                           class="mt-1 block w-full rounded-md border-gray-300 text-sm">
+                                </label>
+                                <label class="text-xs font-medium text-stone-600">Precio de oferta
+                                    <input type="number" step="0.01" min="0" :name="`variantes[${i}][precio_oferta]`" x-model="fila.precio_oferta" placeholder="Opcional"
+                                           class="mt-1 block w-full rounded-md border-gray-300 text-sm">
+                                </label>
+                                <label class="text-xs font-medium text-stone-600">Stock
+                                    <input type="number" min="0" :name="`variantes[${i}][stock]`" x-model="fila.stock"
+                                           class="mt-1 block w-full rounded-md border-gray-300 text-sm">
+                                </label>
+                            </div>
+
+                            <div class="mt-3 flex flex-wrap items-center gap-4">
+                                <template x-if="fila.imagen_url">
+                                    <img :src="fila.imagen_url" alt="" class="h-16 w-16 rounded object-cover">
+                                </template>
+                                <label class="text-xs font-medium text-stone-600">
+                                    <span x-text="fila.imagen_url ? 'Cambiar imagen de este tamaño' : 'Imagen de este tamaño (opcional)'"></span>
+                                    <input type="file" accept="image/*" :name="`variantes[${i}][imagen]`" class="mt-1 block text-xs">
+                                </label>
+                                <template x-if="fila.imagen_url">
+                                    <label class="flex items-center gap-1 text-xs text-rose-700">
+                                        <input type="checkbox" value="1" :name="`variantes[${i}][quitar_imagen]`" class="rounded border-gray-300"> Quitar imagen
+                                    </label>
+                                </template>
+                                <button type="button" @click="filas.splice(i, 1)" x-show="filas.length > 1"
+                                        class="ml-auto text-xs text-stone-500 hover:text-rose-700">Eliminar tamaño</button>
+                            </div>
                         </div>
                     </template>
                 </div>

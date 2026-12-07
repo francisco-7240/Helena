@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Categoria;
-use App\Models\Color;
 use App\Models\Pedido;
 use App\Models\Producto;
 use App\Models\User;
@@ -56,11 +55,10 @@ class AdminTest extends TestCase
         }
     }
 
-    public function test_el_admin_crea_un_producto_con_variantes_e_imagenes(): void
+    public function test_el_admin_crea_un_producto_con_tamanos_e_imagenes(): void
     {
         Storage::fake('public');
         $categoria = Categoria::factory()->create();
-        [$negro, $rosa] = Color::factory()->count(2)->create();
 
         $this->actingAs($this->admin())->post(route('admin.productos.store'), [
             'nombre' => 'Bolso Helena',
@@ -68,8 +66,8 @@ class AdminTest extends TestCase
             'precio' => '99.90',
             'estado' => '1',
             'variantes' => [
-                ['color_id' => $negro->id, 'stock' => 4],
-                ['color_id' => $rosa->id, 'stock' => 2],
+                ['tamano' => '250 ml', 'precio' => '', 'stock' => 4],
+                ['tamano' => '500 ml', 'precio' => '150', 'precio_oferta' => '130', 'stock' => 2, 'imagen' => UploadedFile::fake()->image('grande.jpg')],
             ],
             'imagenes' => [UploadedFile::fake()->image('bolso.jpg')],
         ])->assertSessionHasNoErrors();
@@ -80,26 +78,70 @@ class AdminTest extends TestCase
         $this->assertTrue($producto->imagenes->sole()->es_portada);
         $this->assertSame("productos/{$producto->id}/bolso.jpg", $producto->imagenes->sole()->imagen);
         Storage::disk('public')->assertExists($producto->imagenes->sole()->imagen);
+
+        [$pequeno, $grande] = $producto->productoColores()->orderBy('id')->get()->all();
+        $this->assertSame('250 ml', $pequeno->tamano);
+        $this->assertNull($pequeno->precio);
+        $this->assertNull($pequeno->imagen);
+        $this->assertTrue($pequeno->es_predeterminado);
+        $this->assertSame('500 ml', $grande->tamano);
+        $this->assertSame('150.00', $grande->precio);
+        $this->assertSame("productos/{$producto->id}/tamanos/grande.jpg", $grande->imagen);
+        Storage::disk('public')->assertExists($grande->imagen);
     }
 
-    public function test_actualizar_un_producto_sincroniza_las_variantes(): void
+    public function test_actualizar_un_producto_sincroniza_los_tamanos(): void
     {
+        Storage::fake('public');
+        Storage::disk('public')->put('productos/tamanos/viejo.jpg', 'x');
         $producto = Producto::factory()->create();
-        [$negro, $rosa] = Color::factory()->count(2)->create();
-        $producto->productoColores()->create(['color_id' => $negro->id, 'stock' => 5]);
+        $queda = $producto->productoColores()->create(['tamano' => '250 ml', 'stock' => 5, 'imagen' => 'productos/tamanos/viejo.jpg']);
+        $sale = $producto->productoColores()->create(['tamano' => '1 litro', 'stock' => 1]);
 
         $this->actingAs($this->admin())->put(route('admin.productos.update', $producto), [
             'nombre' => $producto->nombre,
             'slug' => $producto->slug,
             'categoria_id' => $producto->categoria_id,
             'precio' => 50,
-            'variantes' => [['color_id' => $rosa->id, 'stock' => 7]],
+            'variantes' => [
+                ['id' => $queda->id, 'tamano' => '250 ml', 'precio' => 45, 'stock' => 7, 'quitar_imagen' => '1'],
+                ['tamano' => '500 ml', 'stock' => 3],
+            ],
         ])->assertSessionHasNoErrors();
 
-        $variantes = $producto->productoColores()->get();
-        $this->assertCount(1, $variantes);
-        $this->assertSame($rosa->id, $variantes->first()->color_id);
-        $this->assertSame(7, $variantes->first()->stock);
+        $this->assertModelMissing($sale);
+        $queda->refresh();
+        $this->assertSame(7, $queda->stock);
+        $this->assertSame('45.00', $queda->precio);
+        $this->assertNull($queda->imagen);
+        Storage::disk('public')->assertMissing('productos/tamanos/viejo.jpg');
+        $this->assertSame(['250 ml', '500 ml'], $producto->productoColores()->orderBy('id')->pluck('tamano')->all());
+    }
+
+    public function test_los_tamanos_deben_tener_nombre_distinto_y_oferta_menor_que_su_precio(): void
+    {
+        $datos = [
+            'nombre' => 'Shampoo',
+            'categoria_id' => Categoria::factory()->create()->id,
+            'precio' => 50,
+        ];
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.productos.store'), [...$datos, 'variantes' => [
+            ['tamano' => '250 ml', 'stock' => 1],
+            ['tamano' => '', 'stock' => 1],
+        ]])->assertSessionHasErrors('variantes');
+
+        $this->actingAs($admin)->post(route('admin.productos.store'), [...$datos, 'variantes' => [
+            ['tamano' => '250 ml', 'stock' => 1],
+            ['tamano' => '250 ML', 'stock' => 1],
+        ]])->assertSessionHasErrors('variantes.1.tamano');
+
+        $this->actingAs($admin)->post(route('admin.productos.store'), [...$datos, 'variantes' => [
+            ['tamano' => '500 ml', 'precio' => 80, 'precio_oferta' => 90, 'stock' => 1],
+        ]])->assertSessionHasErrors('variantes.0.precio_oferta');
+
+        $this->assertDatabaseCount('productos', 0);
     }
 
     public function test_el_precio_de_oferta_debe_ser_menor_al_precio(): void
@@ -109,7 +151,7 @@ class AdminTest extends TestCase
             'categoria_id' => Categoria::factory()->create()->id,
             'precio' => 50,
             'precio_oferta' => 60,
-            'variantes' => [['color_id' => null, 'stock' => 1]],
+            'variantes' => [['tamano' => '', 'stock' => 1]],
         ])->assertSessionHasErrors('precio_oferta');
     }
 

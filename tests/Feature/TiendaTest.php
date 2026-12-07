@@ -50,6 +50,24 @@ class TiendaTest extends TestCase
             ->assertSee('Agregar al carrito');
     }
 
+    public function test_el_producto_muestra_sus_tamanos_con_su_precio_e_imagen(): void
+    {
+        $producto = Producto::factory()->create(['precio' => 40000, 'precio_oferta' => null]);
+        $producto->productoColores()->create(['tamano' => '250 ml', 'stock' => 3, 'es_predeterminado' => true]);
+        $producto->productoColores()->create(['tamano' => '500 ml', 'precio' => 68000, 'stock' => 3, 'imagen' => 'productos/tamanos/grande.jpg']);
+
+        $this->get(route('tienda.producto', $producto))
+            ->assertOk()
+            ->assertSee('Tamaño')
+            ->assertSeeInOrder(['250 ml', '500 ml'])
+            ->assertSee('40.000')
+            ->assertSee('68.000')
+            ->assertSee('tamanos', false)
+            ->assertSee('grande.jpg', false);
+
+        $this->get(route('tienda.catalogo'))->assertSee('Desde');
+    }
+
     public function test_un_producto_inactivo_no_se_puede_ver(): void
     {
         $producto = Producto::factory()->inactivo()->create();

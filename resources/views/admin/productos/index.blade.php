@@ -38,8 +38,8 @@
                         </td>
                         <td class="px-4 py-3">{{ $producto->categoria->nombre }}</td>
                         <td class="px-4 py-3 whitespace-nowrap">
-                            @precio($producto->precioFinal())
-                            @if ($producto->enOferta())<span class="block text-xs text-stone-400 line-through">@precio($producto->precio)</span>@endif
+                            <x-tienda.precio :producto="$producto" />
+                            @if ($producto->productoColores->count() > 1)<span class="block text-xs text-stone-400">{{ $producto->productoColores->count() }} tamaños</span>@endif
                         </td>
                         <td @class(['px-4 py-3', 'text-rose-700 font-semibold' => $producto->stockTotal() === 0])>{{ $producto->stockTotal() }}</td>
                         <td class="px-4 py-3"><x-admin.estado :activo="$producto->estado" /></td>

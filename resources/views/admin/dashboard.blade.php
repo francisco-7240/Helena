@@ -40,7 +40,7 @@
                     <li class="flex items-center justify-between px-5 py-3">
                         <a href="{{ route('admin.productos.edit', $variante->producto) }}" class="hover:text-rose-700">
                             {{ $variante->producto->nombre }}
-                            @if ($variante->color)<span class="text-stone-500">· {{ $variante->color->nombre }}</span>@endif
+                            @if ($variante->tamano)<span class="text-stone-500">· {{ $variante->tamano }}</span>@endif
                         </a>
                         <span @class(['font-semibold', 'text-rose-700' => $variante->stock === 0])>{{ $variante->stock }}</span>
                     </li>

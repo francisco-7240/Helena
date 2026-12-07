@@ -43,19 +43,6 @@
                         </div>
                     @endif
 
-                    @if ($colores->isNotEmpty())
-                        <div>
-                            <p class="font-semibold">Color</p>
-                            <div class="mt-2 flex flex-wrap gap-2">
-                                @foreach ($colores as $color)
-                                    <label title="{{ $color->nombre }}" class="cursor-pointer">
-                                        <input type="radio" name="color" value="{{ $color->slug }}" class="sr-only peer" @checked(($filtros['color'] ?? '') === $color->slug)>
-                                        <span class="block h-7 w-7 rounded-full border border-stone-300 peer-checked:ring-2 peer-checked:ring-helena-verde peer-checked:ring-offset-2" style="background-color: {{ $color->codigo_hex }}"></span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
 
                     <div>
                         <label for="orden" class="font-semibold">Ordenar por</label>

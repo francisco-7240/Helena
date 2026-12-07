@@ -18,8 +18,8 @@
                             <div class="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
                                     <a href="{{ route('tienda.producto', $linea->producto) }}" class="font-medium hover:text-helena-verde">{{ $linea->producto->nombre }}</a>
-                                    @if ($linea->variante->color)
-                                        <p class="text-sm text-stone-500">Color: {{ $linea->variante->color->nombre }}</p>
+                                    @if ($linea->variante->tamano)
+                                        <p class="text-sm text-stone-500">Tamaño: {{ $linea->variante->tamano }}</p>
                                     @endif
                                     <p class="text-sm text-stone-500">@precio($linea->precio) c/u</p>
                                 </div>

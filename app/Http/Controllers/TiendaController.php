@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\CarruselImagen;
 use App\Models\Categoria;
-use App\Models\Color;
 use App\Models\Marca;
 use App\Models\Producto;
 use Illuminate\Http\Request;
@@ -34,7 +33,7 @@ class TiendaController extends Controller
         $categoria = Categoria::activas()->where('slug', 'cuidado-capilar')->first();
 
         $productos = Producto::activos()
-            ->with('imagenes')
+            ->with(['imagenes', 'productoColores'])
             ->when($categoria, fn ($query) => $query->where('categoria_id', $categoria->id))
             ->orderByDesc('destacado')
             ->latest()
@@ -51,12 +50,11 @@ class TiendaController extends Controller
         $filtros = $request->validate([
             'buscar' => ['nullable', 'string', 'max:100'],
             'marca' => ['nullable', 'string', 'exists:marcas,slug'],
-            'color' => ['nullable', 'string', 'exists:colores,slug'],
             'orden' => ['nullable', 'in:recientes,precio_asc,precio_desc,nombre'],
         ]);
 
         $productos = Producto::activos()
-            ->with(['imagenes', 'categoria', 'marca'])
+            ->with(['imagenes', 'categoria', 'marca', 'productoColores'])
             ->when($categoria, function ($query) use ($categoria) {
                 $ids = $categoria->subcategorias()->pluck('id')->push($categoria->id);
                 $query->whereIn('categoria_id', $ids);
@@ -68,7 +66,6 @@ class TiendaController extends Controller
                 });
             })
             ->when($filtros['marca'] ?? null, fn ($query, string $marca) => $query->whereHas('marca', fn ($q) => $q->where('slug', $marca)))
-            ->when($filtros['color'] ?? null, fn ($query, string $color) => $query->whereHas('productoColores.color', fn ($q) => $q->where('slug', $color)))
             ->when($filtros['orden'] ?? 'recientes', function ($query, string $orden) {
                 $precio = 'COALESCE(precio_oferta, precio)';
 
@@ -87,7 +84,6 @@ class TiendaController extends Controller
             'categoriaActual' => $categoria,
             'categorias' => Categoria::activas()->whereNull('categoria_padre_id')->orderBy('nombre')->get(),
             'marcas' => Marca::activas()->orderBy('nombre')->get(),
-            'colores' => Color::where('estado', true)->orderBy('nombre')->get(),
             'filtros' => $filtros,
         ]);
     }
@@ -96,12 +92,12 @@ class TiendaController extends Controller
     {
         abort_unless($producto->estado, 404);
 
-        $producto->load(['categoria', 'marca', 'imagenes', 'productoColores.color']);
+        $producto->load(['categoria', 'marca', 'imagenes', 'productoColores']);
 
         $relacionados = Producto::activos()
             ->where('categoria_id', $producto->categoria_id)
             ->whereKeyNot($producto->id)
-            ->with('imagenes')
+            ->with(['imagenes', 'productoColores'])
             ->inRandomOrder()
             ->take(4)
             ->get();

@@ -45,7 +45,7 @@ class CheckoutController extends Controller
         $pedido = DB::transaction(function () use ($request) {
             $contenido = $this->carrito->contenido();
 
-            $variantes = ProductoColor::with(['producto', 'color'])
+            $variantes = ProductoColor::with('producto')
                 ->whereIn('id', array_keys($contenido))
                 ->lockForUpdate()
                 ->get();
@@ -60,12 +60,12 @@ class CheckoutController extends Controller
                     ]);
                 }
 
-                $precio = $variante->producto->precioFinal();
+                $precio = $variante->precioFinal();
                 $items[] = [
                     'producto_id' => $variante->producto_id,
                     'producto_color_id' => $variante->id,
                     'nombre_producto' => $variante->producto->nombre,
-                    'nombre_color' => $variante->color?->nombre,
+                    'nombre_color' => $variante->tamano,
                     'precio' => $precio,
                     'cantidad' => $cantidad,
                     'subtotal' => round($precio * $cantidad, 2),

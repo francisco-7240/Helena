@@ -93,6 +93,30 @@ class Producto extends Model
         return $this->precio_oferta !== null && (float) $this->precio_oferta < (float) $this->precio;
     }
 
+    /**
+     * Precio más bajo entre las variantes con stock (o entre todas si no hay stock).
+     */
+    public function precioDesde(): float
+    {
+        $variantes = $this->productoColores->where('stock', '>', 0);
+        $variantes = $variantes->isEmpty() ? $this->productoColores : $variantes;
+
+        return $variantes->isEmpty()
+            ? $this->precioFinal()
+            : (float) $variantes->map(fn (ProductoColor $v) => $v->setRelation('producto', $this)->precioFinal())->min();
+    }
+
+    /**
+     * Indica si las variantes tienen precios distintos (para mostrar "Desde").
+     */
+    public function tieneVariosPrecios(): bool
+    {
+        return $this->productoColores
+            ->map(fn (ProductoColor $v) => $v->setRelation('producto', $this)->precioFinal())
+            ->unique()
+            ->count() > 1;
+    }
+
     public function stockTotal(): int
     {
         return (int) $this->productoColores->sum('stock');

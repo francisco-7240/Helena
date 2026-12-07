@@ -72,8 +72,8 @@
                         <li class="flex justify-between gap-4 py-3">
                             <span>
                                 {{ $linea->producto->nombre }}
-                                @if ($linea->variante->color)
-                                    <span class="text-stone-500">({{ $linea->variante->color->nombre }})</span>
+                                @if ($linea->variante->tamano)
+                                    <span class="text-stone-500">({{ $linea->variante->tamano }})</span>
                                 @endif
                                 × {{ $linea->cantidad }}
                             </span>
