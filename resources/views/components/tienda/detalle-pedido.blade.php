@@ -4,7 +4,12 @@
         <h2 class="font-semibold text-lg">Pedido {{ $pedido->codigo }}</h2>
         <x-tienda.estado-pedido :estado="$pedido->estado" />
     </div>
-    <p class="mt-1 text-sm text-stone-500">{{ $pedido->created_at->format('d/m/Y H:i') }} · {{ $pedido->metodoPagoTexto() }}</p>
+    <p class="mt-1 text-sm text-stone-500">
+        {{ $pedido->created_at->format('d/m/Y H:i') }} · {{ $pedido->metodoPagoTexto() }}
+        @if ($pedido->pago_estado)
+            · Pago: <span @class(['font-medium', 'text-emerald-700' => $pedido->pago_estado === 'APPROVED', 'text-rose-700' => in_array($pedido->pago_estado, \App\Services\Wompi::ESTADOS_FALLIDOS, true)])>{{ $pedido->estadoPagoTexto() }}</span>
+        @endif
+    </p>
 
     <table class="mt-6 w-full text-sm">
         <thead class="text-left text-stone-500">

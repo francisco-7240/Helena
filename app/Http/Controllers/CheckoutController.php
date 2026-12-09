@@ -97,6 +97,10 @@ class CheckoutController extends Controller
         $this->carrito->vaciar();
         $request->session()->put('pedido_confirmado', $pedido->codigo);
 
+        if ($pedido->metodo_pago === 'wompi') {
+            return redirect()->route('pago.wompi', $pedido);
+        }
+
         return redirect()->route('checkout.confirmacion', $pedido);
     }
 

@@ -83,10 +83,16 @@
                 <section class="rounded-xl bg-white p-6 shadow-sm">
                     <h2 class="font-semibold text-lg">Método de pago</h2>
                     <div class="mt-4 space-y-3">
-                        @foreach (\App\Models\Pedido::METODOS_PAGO as $valor => $texto)
+                        @php($metodos = \App\Models\Pedido::metodosDisponibles())
+                        @foreach ($metodos as $valor => $texto)
                             <label class="flex items-center gap-3 rounded-md border border-stone-200 p-4 cursor-pointer has-[:checked]:border-stone-900">
-                                <input type="radio" name="metodo_pago" value="{{ $valor }}" class="text-stone-900 focus:ring-stone-900" @checked(old('metodo_pago', 'transferencia') === $valor)>
-                                <span class="text-sm font-medium">{{ $texto }}</span>
+                                <input type="radio" name="metodo_pago" value="{{ $valor }}" class="text-stone-900 focus:ring-stone-900" @checked(old('metodo_pago', array_key_first($metodos)) === $valor)>
+                                <span>
+                                    <span class="block text-sm font-medium">{{ $texto }}</span>
+                                    @if ($valor === 'wompi')
+                                        <span class="block text-xs text-stone-500">Pagas de forma segura con Wompi (Bancolombia): tarjeta débito o crédito, PSE, Nequi, Daviplata o botón Bancolombia.</span>
+                                    @endif
+                                </span>
                             </label>
                         @endforeach
                         <x-input-error :messages="$errors->get('metodo_pago')" class="mt-1" />

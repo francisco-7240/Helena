@@ -46,16 +46,9 @@ class PedidoController extends Controller
         DB::transaction(function () use ($pedido, $datos) {
             // Al cancelar se devuelve el stock; al reactivar un pedido cancelado se vuelve a descontar.
             if ($datos['estado'] === 'cancelado' && $pedido->estado !== 'cancelado') {
-                foreach ($pedido->items()->with('productoColor')->get() as $item) {
-                    $item->productoColor?->increment('stock', $item->cantidad);
-                }
+                $pedido->devolverStock();
             } elseif ($pedido->estado === 'cancelado' && $datos['estado'] !== 'cancelado') {
-                foreach ($pedido->items()->with('productoColor')->get() as $item) {
-                    if ($item->productoColor) {
-                        $item->productoColor->stock = max(0, $item->productoColor->stock - $item->cantidad);
-                        $item->productoColor->save();
-                    }
-                }
+                $pedido->descontarStock();
             }
 
             $pedido->update($datos);

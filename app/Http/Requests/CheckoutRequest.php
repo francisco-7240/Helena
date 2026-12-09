@@ -28,7 +28,7 @@ class CheckoutRequest extends FormRequest
             'ciudad' => ['required', 'string', 'max:255'],
             'codigo_postal' => ['nullable', 'string', 'max:10'],
             'notas' => ['nullable', 'string', 'max:1000'],
-            'metodo_pago' => ['required', Rule::in(array_keys(Pedido::METODOS_PAGO))],
+            'metodo_pago' => ['required', Rule::in(array_keys(Pedido::metodosDisponibles()))],
         ];
     }
 }

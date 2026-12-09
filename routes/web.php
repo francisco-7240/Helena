@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactoController;
+use App\Http\Controllers\PagoWompiController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TiendaController;
@@ -31,6 +32,11 @@ Route::prefix('carrito')->name('carrito.')->controller(CarritoController::class)
 Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/pedido/{pedido}/confirmacion', [CheckoutController::class, 'confirmacion'])->name('checkout.confirmacion');
+
+// Pago en línea con Wompi
+Route::get('/pedido/{pedido}/pagar', [PagoWompiController::class, 'pagar'])->name('pago.wompi');
+Route::get('/pedido/{pedido}/pago', [PagoWompiController::class, 'retorno'])->name('pago.wompi.retorno');
+Route::post('/webhooks/wompi', [PagoWompiController::class, 'evento'])->middleware('throttle:120,1')->name('webhooks.wompi');
 
 // Contacto
 Route::get('/contacto', [ContactoController::class, 'create'])->name('contacto.create');

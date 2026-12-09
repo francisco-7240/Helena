@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Wompi envía sus eventos sin token CSRF: la seguridad es la firma del evento.
+        $middleware->validateCsrfTokens(except: ['webhooks/wompi']);
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
