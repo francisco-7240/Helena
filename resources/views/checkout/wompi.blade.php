@@ -13,6 +13,13 @@
             </p>
         @endif
 
+        @if ($sinRetorno)
+            <p class="mt-4 rounded-md border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+                La tienda está corriendo en un equipo local, así que Wompi no podrá devolverte aquí al terminar.
+                Cuando acabes de pagar, vuelve a esta pestaña y pulsa <strong>«Ya pagué, verificar mi pago»</strong> en la página del pedido.
+            </p>
+        @endif
+
         {{-- Web Checkout de Wompi: formulario GET con los datos firmados (https://docs.wompi.co/docs/colombia/widget-checkout-web/) --}}
         <form id="pago-wompi" action="{{ $accion }}" method="GET" class="mt-8">
             @foreach ($campos as $nombre => $valor)

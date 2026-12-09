@@ -36,6 +36,7 @@ Route::get('/pedido/{pedido}/confirmacion', [CheckoutController::class, 'confirm
 // Pago en línea con Wompi
 Route::get('/pedido/{pedido}/pagar', [PagoWompiController::class, 'pagar'])->name('pago.wompi');
 Route::get('/pedido/{pedido}/pago', [PagoWompiController::class, 'retorno'])->name('pago.wompi.retorno');
+Route::post('/pedido/{pedido}/verificar-pago', [PagoWompiController::class, 'verificar'])->middleware('throttle:10,1')->name('pago.wompi.verificar');
 Route::post('/webhooks/wompi', [PagoWompiController::class, 'evento'])->middleware('throttle:120,1')->name('webhooks.wompi');
 
 // Contacto

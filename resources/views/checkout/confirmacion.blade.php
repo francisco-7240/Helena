@@ -37,9 +37,15 @@
                         Aún no recibimos la confirmación del pago.
                     @endif
                 </p>
-                @if (! $pedido->pago_estado && ! app(\App\Services\Wompi::class)->pagoVencido($pedido))
-                    <a href="{{ route('pago.wompi', $pedido) }}" class="mt-6 inline-flex rounded-full bg-helena-verde px-6 py-3 text-sm font-semibold text-white hover:bg-helena-verde-oscuro">Pagar ahora con Wompi</a>
-                @endif
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    @if (! $pedido->pago_estado && ! app(\App\Services\Wompi::class)->pagoVencido($pedido))
+                        <a href="{{ route('pago.wompi', $pedido) }}" class="inline-flex rounded-full bg-helena-verde px-6 py-3 text-sm font-semibold text-white hover:bg-helena-verde-oscuro">Pagar ahora con Wompi</a>
+                    @endif
+                    <form method="POST" action="{{ route('pago.wompi.verificar', $pedido) }}">
+                        @csrf
+                        <button class="inline-flex rounded-full border border-helena-oscuro/40 px-6 py-3 text-sm font-semibold text-helena-oscuro hover:bg-helena-oscuro hover:text-white">Ya pagué, verificar mi pago</button>
+                    </form>
+                </div>
                 @if ($pedido->pago_estado === 'PENDING')
                     <script>setTimeout(() => window.location.reload(), 20000);</script>
                 @endif

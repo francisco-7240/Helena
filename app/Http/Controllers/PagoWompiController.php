@@ -33,6 +33,7 @@ class PagoWompiController extends Controller
             'accion' => $this->wompi->urlCheckout(),
             'campos' => $this->wompi->datosCheckout($pedido),
             'sandbox' => $this->wompi->enSandbox(),
+            'sinRetorno' => $this->wompi->urlRetorno($pedido) === null,
         ]);
     }
 
@@ -55,6 +56,25 @@ class PagoWompiController extends Controller
         }
 
         return redirect()->route('checkout.confirmacion', $pedido);
+    }
+
+    /**
+     * "Ya pagué, verificar mi pago": busca en Wompi los pagos del pedido y lo actualiza.
+     * Sirve cuando el cliente no volvió a la tienda o el aviso de Wompi no ha llegado
+     * (por ejemplo, al probar la tienda en un equipo local).
+     */
+    public function verificar(Request $request, Pedido $pedido): RedirectResponse
+    {
+        $this->autorizar($request, $pedido);
+
+        $transaccion = $pedido->metodo_pago === 'wompi' ? $this->wompi->buscarTransaccionDelPedido($pedido) : null;
+
+        if ($transaccion) {
+            $this->wompi->aplicarTransaccion($transaccion);
+        }
+
+        return redirect()->route('checkout.confirmacion', $pedido)
+            ->with('status', $transaccion ? null : 'Todavía no encontramos un pago para este pedido. Si acabas de pagar, espera unos segundos y vuelve a verificar.');
     }
 
     /**

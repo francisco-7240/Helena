@@ -24,7 +24,11 @@ Artisan::command('pedidos:cancelar-vencidos', function (Wompi $wompi) {
         ->where('created_at', '<', $limite)
         ->each(function (Pedido $pedido) use ($wompi, &$cancelados) {
             // Antes de cancelar se pregunta a Wompi por si el aviso del pago no llegó.
-            if ($pedido->wompi_transaccion_id && ($transaccion = $wompi->consultarTransaccion($pedido->wompi_transaccion_id))) {
+            $transaccion = $pedido->wompi_transaccion_id
+                ? $wompi->consultarTransaccion($pedido->wompi_transaccion_id)
+                : $wompi->buscarTransaccionDelPedido($pedido);
+
+            if ($transaccion) {
                 $wompi->aplicarTransaccion($transaccion);
                 $pedido->refresh();
             }

@@ -93,7 +93,7 @@ class Wompi
             'reference' => $pedido->codigo,
             'signature:integrity' => $this->firmaIntegridad($pedido->codigo, $monto, $expiracion),
             'expiration-time' => $expiracion,
-            'redirect-url' => route('pago.wompi.retorno', $pedido),
+            'redirect-url' => $this->urlRetorno($pedido),
             'customer-data:email' => $pedido->email,
             'customer-data:full-name' => $pedido->nombre,
             'customer-data:phone-number' => $telefono,
@@ -105,6 +105,64 @@ class Wompi
             'shipping-address:phone-number' => $telefono,
             'shipping-address:name' => $pedido->nombre,
         ], fn ($valor) => $valor !== null && $valor !== '');
+    }
+
+    /**
+     * Dirección a la que Wompi devuelve al cliente, o null si la tienda corre en un equipo local
+     * (localhost, 127.0.0.1, 192.168.x.x…): el firewall de Wompi rechaza el pago con esas direcciones.
+     */
+    public function urlRetorno(Pedido $pedido): ?string
+    {
+        $url = route('pago.wompi.retorno', $pedido);
+
+        return $this->esDireccionLocal((string) parse_url($url, PHP_URL_HOST)) ? null : $url;
+    }
+
+    public function esDireccionLocal(string $host): bool
+    {
+        $host = strtolower(trim($host, '[]'));
+
+        if ($host === '' || $host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local') || str_ends_with($host, '.test')) {
+            return true;
+        }
+
+        return filter_var($host, FILTER_VALIDATE_IP) !== false
+            && filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+    }
+
+    /**
+     * Busca en Wompi la transacción más relevante del pedido (por su referencia): la aprobada si la hay,
+     * si no la más reciente. Necesita la llave privada.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function buscarTransaccionDelPedido(Pedido $pedido): ?array
+    {
+        if (blank(config('wompi.llave_privada'))) {
+            return null;
+        }
+
+        try {
+            $respuesta = Http::acceptJson()->timeout(15)
+                ->withToken(config('wompi.llave_privada'))
+                ->get($this->urlApi().'/transactions', [
+                    'reference' => $pedido->codigo,
+                    'from_date' => $pedido->created_at->copy()->subDay()->toDateString(),
+                    'until_date' => now()->addDay()->toDateString(),
+                    'page' => 1,
+                    'page_size' => 20,
+                ]);
+        } catch (Throwable $error) {
+            Log::warning('Wompi: no se pudieron buscar las transacciones del pedido', ['pedido' => $pedido->codigo, 'error' => $error->getMessage()]);
+
+            return null;
+        }
+
+        $transacciones = collect($respuesta->successful() ? $respuesta->json('data', []) : [])
+            ->filter(fn ($t) => is_array($t) && ($t['reference'] ?? null) === $pedido->codigo);
+
+        return $transacciones->firstWhere('status', 'APPROVED')
+            ?? $transacciones->sortByDesc(fn ($t) => $t['created_at'] ?? '')->first();
     }
 
     /**

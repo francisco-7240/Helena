@@ -8,6 +8,7 @@ use App\Models\ProductoColor;
 use App\Services\Wompi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class WompiTest extends TestCase
@@ -144,6 +145,7 @@ class WompiTest extends TestCase
 
     public function test_el_checkout_con_wompi_deja_el_pedido_pendiente_y_lleva_al_pago_firmado(): void
     {
+        URL::forceRootUrl('https://helenabaut.org');
         [$pedido, $variante] = $this->pedidoPendiente();
 
         $this->assertSame('pendiente', $pedido->estado);
@@ -163,7 +165,65 @@ class WompiTest extends TestCase
             ->assertSee('name="signature:integrity" value="'.$wompi->firmaIntegridad($pedido->codigo, $monto, $expiracion).'"', false)
             ->assertSee('name="redirect-url" value="'.route('pago.wompi.retorno', $pedido).'"', false)
             ->assertSee('name="customer-data:phone-number" value="3001234567"', false)
-            ->assertSee('Modo de pruebas');
+            ->assertSee('Modo de pruebas')
+            ->assertDontSee('equipo local');
+    }
+
+    public function test_en_un_equipo_local_no_se_envia_la_direccion_de_regreso(): void
+    {
+        URL::forceRootUrl('http://127.0.0.1:8000');
+        [$pedido] = $this->pedidoPendiente();
+
+        $this->get(route('pago.wompi', $pedido))
+            ->assertOk()
+            ->assertDontSee('name="redirect-url"', false)
+            ->assertSee('equipo local');
+    }
+
+    public function test_detecta_las_direcciones_que_wompi_rechaza_como_regreso(): void
+    {
+        $wompi = app(Wompi::class);
+
+        foreach (['localhost', '127.0.0.1', '192.168.1.20', '10.0.0.5', 'helena.test', '[::1]'] as $host) {
+            $this->assertTrue($wompi->esDireccionLocal($host), $host);
+        }
+
+        foreach (['helenabaut.org', 'www.helenabaut.org', '186.244.151.122'] as $host) {
+            $this->assertFalse($wompi->esDireccionLocal($host), $host);
+        }
+    }
+
+    public function test_ya_pague_busca_el_pago_del_pedido_en_wompi(): void
+    {
+        [$pedido] = $this->pedidoPendiente();
+        $monto = (int) round($pedido->total * 100);
+
+        Http::fake([
+            'sandbox.wompi.co/v1/transactions*' => Http::response(['data' => [
+                ['id' => 'tx-1', 'reference' => $pedido->codigo, 'amount_in_cents' => $monto, 'status' => 'DECLINED', 'created_at' => '2026-12-09T10:00:00.000Z'],
+                ['id' => 'tx-2', 'reference' => $pedido->codigo, 'amount_in_cents' => $monto, 'status' => 'APPROVED', 'created_at' => '2026-12-09T10:05:00.000Z', 'payment_method_type' => 'CARD'],
+            ]]),
+        ]);
+
+        $this->post(route('pago.wompi.verificar', $pedido))->assertRedirect(route('checkout.confirmacion', $pedido));
+
+        Http::assertSent(fn ($peticion) => str_starts_with($peticion->url(), 'https://sandbox.wompi.co/v1/transactions?')
+            && $peticion['reference'] === $pedido->codigo
+            && $peticion->hasHeader('Authorization', 'Bearer prv_test_llave'));
+
+        $this->assertSame('pagado', $pedido->fresh()->estado);
+        $this->assertSame('tx-2', $pedido->fresh()->wompi_transaccion_id);
+    }
+
+    public function test_ya_pague_sin_pagos_en_wompi_deja_el_pedido_pendiente(): void
+    {
+        [$pedido] = $this->pedidoPendiente();
+        Http::fake(['sandbox.wompi.co/*' => Http::response(['data' => []])]);
+
+        $this->post(route('pago.wompi.verificar', $pedido))->assertSessionHas('status');
+
+        $this->assertSame('pendiente', $pedido->fresh()->estado);
+        $this->get(route('checkout.confirmacion', $pedido))->assertSee('Ya pagué, verificar mi pago');
     }
 
     public function test_un_tercero_no_puede_abrir_el_pago_de_un_pedido_ajeno(): void
