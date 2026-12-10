@@ -70,19 +70,13 @@ class Pedido extends Model
     ];
 
     /**
-     * Métodos de pago que se ofrecen hoy en el checkout.
+     * Métodos de pago que se ofrecen hoy en el checkout: sólo Wompi, y sólo si sus llaves están configuradas.
      *
      * @return array<string, string>
      */
     public static function metodosDisponibles(): array
     {
-        $metodos = ['transferencia' => self::METODOS_PAGO['transferencia']];
-
-        if (app(Wompi::class)->configurado()) {
-            $metodos = ['wompi' => self::METODOS_PAGO['wompi'], ...$metodos];
-        }
-
-        return $metodos;
+        return app(Wompi::class)->configurado() ? ['wompi' => self::METODOS_PAGO['wompi']] : [];
     }
 
     public function getRouteKeyName(): string

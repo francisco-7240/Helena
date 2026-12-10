@@ -31,4 +31,15 @@ class CheckoutRequest extends FormRequest
             'metodo_pago' => ['required', Rule::in(array_keys(Pedido::metodosDisponibles()))],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'metodo_pago.required' => 'El pago en línea no está disponible en este momento. Inténtalo más tarde.',
+            'metodo_pago.in' => 'El pago en línea no está disponible en este momento. Inténtalo más tarde.',
+        ];
+    }
 }

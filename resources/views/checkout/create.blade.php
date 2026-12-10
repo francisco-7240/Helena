@@ -84,6 +84,12 @@
                     <h2 class="font-semibold text-lg">Método de pago</h2>
                     <div class="mt-4 space-y-3">
                         @php($metodos = \App\Models\Pedido::metodosDisponibles())
+                        @if ($metodos === [])
+                            {{-- Faltan las llaves de Wompi en el .env (ver config/wompi.php) --}}
+                            <p class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                                El pago en línea no está disponible en este momento. Por favor inténtalo más tarde o escríbenos.
+                            </p>
+                        @endif
                         @foreach ($metodos as $valor => $texto)
                             <label class="flex items-center gap-3 rounded-md border border-stone-200 p-4 cursor-pointer has-[:checked]:border-stone-900">
                                 <input type="radio" name="metodo_pago" value="{{ $valor }}" class="text-stone-900 focus:ring-stone-900" @checked(old('metodo_pago', array_key_first($metodos)) === $valor)>
@@ -130,7 +136,9 @@
                         <dd x-text="dinero(subtotal + (envio ?? 0))">@precio($subtotal)</dd>
                     </div>
                 </dl>
-                <button class="mt-6 w-full rounded-full bg-helena-oscuro px-6 py-3 text-sm font-semibold text-white hover:bg-helena-verde">Confirmar pedido</button>
+                <button @disabled($metodos === []) class="mt-6 w-full rounded-full bg-helena-oscuro px-6 py-3 text-sm font-semibold text-white hover:bg-helena-verde disabled:cursor-not-allowed disabled:opacity-40">
+                    {{ $metodos === [] ? 'Pago no disponible' : 'Confirmar y pagar' }}
+                </button>
             </aside>
         </form>
     </div>

@@ -13,6 +13,14 @@ class CarritoYCheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // El único método de pago es Wompi, que se ofrece cuando sus llaves están configuradas.
+        config(['wompi.llave_publica' => 'pub_test_llave', 'wompi.secreto_integridad' => 'test_integrity_secreto']);
+    }
+
     /**
      * @return array<string, string>
      */
@@ -25,7 +33,7 @@ class CarritoYCheckoutTest extends TestCase
             'direccion' => 'Calle 1 # 2-3',
             'departamento' => 'Bogotá D.C.',
             'ciudad' => 'Bogotá',
-            'metodo_pago' => 'transferencia',
+            'metodo_pago' => 'wompi',
         ];
     }
 
@@ -71,7 +79,7 @@ class CarritoYCheckoutTest extends TestCase
             ->post(route('checkout.store'), $this->datosEnvio());
 
         $pedido = Pedido::sole();
-        $respuesta->assertRedirect(route('checkout.confirmacion', $pedido))->assertSessionMissing('carrito');
+        $respuesta->assertRedirect(route('pago.wompi', $pedido))->assertSessionMissing('carrito');
 
         $this->assertSame($usuario->id, $pedido->user_id);
         $this->assertSame('Bogotá D.C.', $pedido->departamento);

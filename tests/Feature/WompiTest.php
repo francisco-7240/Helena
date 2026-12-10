@@ -136,10 +136,29 @@ class WompiTest extends TestCase
         $this->withSession(['carrito' => [$variante->id => 1]])
             ->get(route('checkout.create'))
             ->assertOk()
-            ->assertDontSee('value="wompi"', false);
+            ->assertDontSee('value="wompi"', false)
+            ->assertDontSee('Transferencia bancaria')
+            ->assertSee('El pago en línea no está disponible')
+            ->assertSee('Pago no disponible');
 
         $this->withSession(['carrito' => [$variante->id => 1]])
             ->post(route('checkout.store'), $this->datosCompra())
+            ->assertSessionHasErrors('metodo_pago');
+    }
+
+    public function test_wompi_es_el_unico_metodo_de_pago(): void
+    {
+        $variante = Producto::factory()->conStock()->create()->productoColores->first();
+
+        $this->withSession(['carrito' => [$variante->id => 1]])
+            ->get(route('checkout.create'))
+            ->assertOk()
+            ->assertSee('value="wompi"', false)
+            ->assertDontSee('value="transferencia"', false)
+            ->assertSee('Confirmar y pagar');
+
+        $this->withSession(['carrito' => [$variante->id => 1]])
+            ->post(route('checkout.store'), [...$this->datosCompra(), 'metodo_pago' => 'transferencia'])
             ->assertSessionHasErrors('metodo_pago');
     }
 
