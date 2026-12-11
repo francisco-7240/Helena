@@ -22,14 +22,14 @@
                     <x-tienda.boton-flecha :href="route('cuidado-capilar')" class="mt-8">{{ contenido('inicio.hero.boton') }}</x-tienda.boton-flecha>
                 </div>
                 <div class="flex justify-center md:justify-end">
-                    <x-foto :src="contenido('inicio.hero.imagen')" alt="Productos de cuidado capilar Helena" class="aspect-[4/3] w-full max-w-xl rounded-sm object-contain" />
+                    <x-foto :src="contenido('inicio.hero.imagen')" alt="Productos de cuidado capilar Helena" class="block h-auto w-full max-w-xl rounded-sm" />
                 </div>
             </div>
         </section>
     @endif
 
     {{-- ¿Qué es Helena? --}}
-    <section id="nosotros" class="grid md:grid-cols-2 scroll-mt-20">
+    <section id="nosotros" class="grid scroll-mt-20 md:grid-cols-2 md:items-center">
         <div class="flex items-center px-6 sm:px-10 lg:px-24 py-20">
             <div class="max-w-sm">
                 <p class="text-xs sm:text-sm text-helena-oscuro">{{ contenido('inicio.que_es.etiqueta') }}</p>
@@ -40,7 +40,7 @@
                 <x-tienda.boton-flecha :href="route('nosotros')" class="mt-8">{{ contenido('inicio.que_es.boton') }}</x-tienda.boton-flecha>
             </div>
         </div>
-        <x-foto :src="contenido('inicio.que_es.imagen')" alt="Mujeres con distintos tipos de cabello" class="h-80 w-full md:h-full md:min-h-[30rem]" />
+        <x-foto :src="contenido('inicio.que_es.imagen')" alt="Mujeres con distintos tipos de cabello" class="block h-auto w-full" relacion="aspect-square" />
     </section>
 
     {{-- Autocuidado --}}
@@ -52,7 +52,7 @@
             <div class="mt-10 grid gap-8 sm:grid-cols-3">
                 @foreach (range(1, 3) as $n)
                     <article>
-                        <x-foto :src="contenido('inicio.autocuidado.imagen_'.$n)" :alt="contenido('inicio.autocuidado.titulo_'.$n)" class="aspect-[5/6] w-full" />
+                        <x-foto :src="contenido('inicio.autocuidado.imagen_'.$n)" :alt="contenido('inicio.autocuidado.titulo_'.$n)" class="block h-auto w-full" relacion="aspect-[5/6]" />
                         <h3 class="mt-4 font-serif italic text-3xl">{{ contenido('inicio.autocuidado.titulo_'.$n) }}</h3>
                         <p class="mt-1 max-w-[16rem] text-sm sm:text-base leading-relaxed text-helena-oscuro/70">{{ contenido_html('inicio.autocuidado.texto_'.$n) }}</p>
                     </article>

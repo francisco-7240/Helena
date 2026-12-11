@@ -1,10 +1,10 @@
 <x-tienda-layout titulo="Cuidado capilar">
-    {{-- Hero: la foto es un banner a todo el ancho (incluye los productos) y el texto va encima, arriba a la derecha --}}
-    <section class="relative overflow-hidden bg-helena-crema min-h-[38rem]">
+    {{-- Hero: la foto es un banner a todo el ancho, completa (sin recortes); desde tablet el texto va encima --}}
+    <section class="relative overflow-hidden bg-helena-crema">
         <x-foto :src="contenido('cuidado_capilar.hero.imagen')" alt="Mujer con cabello largo y saludable junto a los productos Helena"
-                class="w-full object-cover object-left md:absolute md:inset-0 md:h-full" />
+                class="block h-auto w-full" relacion="aspect-video" />
 
-        <div class="relative max-w-7xl mx-auto px-6 sm:px-12 flex justify-center">
+        <div class="relative max-w-7xl mx-auto px-6 sm:px-12 flex flex-col pb-10 md:flex-row md:justify-center md:pb-0 md:absolute md:inset-x-0 md:top-0">
             <div class="py-14 md:w-[70%] md:pt-16 md:pb-0">
                 <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-helena-verde-oscuro">
                     <x-contenido.titulo clave="cuidado_capilar.hero" clase-destacado="text-[#5b3f2e]" />
@@ -12,7 +12,7 @@
                 <p class="mt-5 max-w-md text-sm sm:text-base leading-relaxed text-helena-oscuro/80">{{ contenido_html('cuidado_capilar.hero.texto') }}</p>
                 
             </div>
-            <a href="#que-es" class="group mt-6 inline-flex items-center gap-3 bg-helena-rosa-oscuro px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-white transition hover:bg-helena-oscuro absolute top-0">
+            <a href="#que-es" class="group mt-6 inline-flex items-center gap-3 bg-helena-rosa-oscuro px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-white transition hover:bg-helena-oscuro self-start md:absolute md:top-0 md:self-auto">
                     {{ contenido('cuidado_capilar.hero.boton') }}
                     <svg class="h-3 w-5 transition group-hover:translate-x-1" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h18M13 1l5 5-5 5"/></svg>
             </a>
@@ -27,7 +27,7 @@
                 <div class="mt-5 h-0.5 w-14 bg-helena-rosa-oscuro"></div>
                 <p class="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-helena-oscuro/80">{{ contenido_html('cuidado_capilar.que_es.texto') }}</p>
             </div>
-            <x-foto :src="contenido('cuidado_capilar.que_es.imagen')" alt="Mujer acomodando su cabello" class="h-72 w-full md:h-96" />
+            <x-foto :src="contenido('cuidado_capilar.que_es.imagen')" alt="Mujer acomodando su cabello" class="block h-auto w-full" />
         </div>
     </section>
 
@@ -42,7 +42,7 @@
             <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach (range(1, 4) as $n)
                     <article>
-                        <x-foto :src="contenido('cuidado_capilar.rutina.imagen_'.$n)" :alt="contenido('cuidado_capilar.rutina.titulo_'.$n)" class="aspect-[3/2] w-full" />
+                        <x-foto :src="contenido('cuidado_capilar.rutina.imagen_'.$n)" :alt="contenido('cuidado_capilar.rutina.titulo_'.$n)" class="block h-auto w-full" relacion="aspect-[3/2]" />
                         <h3 class="mt-4 font-serif text-3xl">{{ contenido('cuidado_capilar.rutina.titulo_'.$n) }}</h3>
                         <p class="mx-auto mt-2 max-w-[15rem] text-sm sm:text-base leading-relaxed text-helena-oscuro/80">{{ contenido_html('cuidado_capilar.rutina.texto_'.$n) }}</p>
                     </article>
@@ -112,7 +112,7 @@
     {{-- Nuestro manifiesto --}}
     <section class="relative overflow-hidden bg-helena-rosa-claro">
         <div class="grid items-center md:grid-cols-[0.8fr_1.2fr]">
-            <x-foto :src="contenido('cuidado_capilar.manifiesto.imagen')" alt="Flor rosada" class="h-64 w-full md:h-[24rem]" />
+            <x-foto :src="contenido('cuidado_capilar.manifiesto.imagen')" alt="Flor rosada" class="block h-auto w-full" relacion="aspect-square" />
             <div class="px-6 sm:px-12 py-14 text-center">
                 <p class="text-xs sm:text-sm font-medium uppercase tracking-[0.35em] text-helena-rosa-oscuro">{{ contenido('cuidado_capilar.manifiesto.etiqueta') }}</p>
                 <h2 class="mt-4 font-serif italic text-4xl sm:text-5xl lg:text-6xl leading-tight text-[#5b3f2e]">{{ contenido_html('cuidado_capilar.manifiesto.titulo') }}</h2>

@@ -4,10 +4,11 @@
     </x-slot>
 
     <p class="mb-6 max-w-3xl text-sm text-stone-600">
-        Estos banners ocupan toda la pantalla al entrar a la tienda y cambian solos cada 6 segundos, en el orden
-        indicado (de menor a mayor). Si no hay ninguno visible, la portada muestra el diseño de «Contenido del sitio → Inicio».
-        <br><strong>Tamaño recomendado:</strong> 1920 × 1080 px (horizontal). Para el celular puedes subir una versión vertical de 1080 × 1920 px;
-        si no, se usa la horizontal recortada. Deja los textos importantes hacia el centro de la imagen.
+        Estos banners se muestran al entrar a la tienda, a todo el ancho de la pantalla y siempre completos (sin recortes):
+        la altura del banner sigue la proporción de la imagen. Cambian solos cada 6 segundos, en el orden indicado (de menor a mayor).
+        Si no hay ninguno visible, la portada muestra el diseño de «Contenido del sitio → Inicio».
+        <br><strong>Tamaño recomendado:</strong> 1920 × 1080 px (horizontal), y que todos los banners tengan el mismo tamaño para que el carrusel no cambie de altura.
+        Para el celular puedes subir una versión vertical de 1080 × 1920 px.
     </p>
 
     {{-- Agregar imágenes --}}

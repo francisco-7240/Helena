@@ -1,10 +1,10 @@
 <x-tienda-layout titulo="Autocuidado">
-    {{-- Hero: la foto es un banner a todo el ancho y el texto va encima, a la derecha --}}
+    {{-- Hero: la foto es un banner a todo el ancho, completa (sin recortes); desde tablet el texto va encima, a la derecha --}}
     <section class="relative overflow-hidden bg-helena-crema">
         <x-foto :src="contenido('autocuidado.hero.imagen')" alt="Mujer disfrutando un momento de autocuidado"
-                class="h-80 w-full object-cover object-left md:absolute md:inset-0 md:h-full" />
+                class="block h-auto w-full" relacion="aspect-video" />
 
-        <div class="relative max-w-7xl mx-auto px-6 sm:px-12 md:flex md:min-h-[34rem] md:items-center md:justify-end lg:min-h-[38rem]">
+        <div class="relative max-w-7xl mx-auto px-6 sm:px-12 md:absolute md:inset-0 md:flex md:items-center md:justify-end">
             <div class="py-14 md:w-1/2 md:pl-12">
                 <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-helena-oscuro">
                     <x-contenido.titulo clave="autocuidado.hero" clase-destacado="text-helena-rosa-oscuro" />
@@ -26,7 +26,7 @@
                 <div class="mt-5 h-0.5 w-14 bg-helena-rosa-oscuro"></div>
                 <p class="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-helena-oscuro/80">{{ contenido_html('autocuidado.que_es.texto') }}</p>
             </div>
-            <x-foto :src="contenido('autocuidado.que_es.imagen')" alt="Vela, plantas y textiles suaves" class="h-72 w-full md:h-80" />
+            <x-foto :src="contenido('autocuidado.que_es.imagen')" alt="Vela, plantas y textiles suaves" class="block h-auto w-full" />
         </div>
     </section>
 
@@ -35,7 +35,7 @@
         <div class="max-w-6xl mx-auto px-6 grid gap-10 sm:grid-cols-3">
             @foreach (range(1, 3) as $n)
                 <article class="text-center">
-                    <x-foto :src="contenido('autocuidado.pilares.imagen_'.$n)" :alt="contenido('autocuidado.pilares.titulo_'.$n)" class="aspect-[4/3] w-full" />
+                    <x-foto :src="contenido('autocuidado.pilares.imagen_'.$n)" :alt="contenido('autocuidado.pilares.titulo_'.$n)" class="block h-auto w-full" />
                     <h3 class="mt-5 font-serif text-4xl">{{ contenido('autocuidado.pilares.titulo_'.$n) }}</h3>
                     <p class="mx-auto mt-3 max-w-[17rem] text-sm sm:text-base leading-relaxed text-helena-oscuro/80">{{ contenido_html('autocuidado.pilares.texto_'.$n) }}</p>
                     <div class="mx-auto mt-5 h-0.5 w-12 bg-helena-rosa-oscuro"></div>
@@ -81,7 +81,7 @@
     {{-- Nuestro manifiesto --}}
     <section class="relative overflow-hidden bg-helena-rosa-claro">
         <div class="grid items-center md:grid-cols-[0.8fr_1.2fr]">
-            <x-foto :src="contenido('autocuidado.manifiesto.imagen')" alt="Flor rosada" class="h-64 w-full md:h-[26rem]" />
+            <x-foto :src="contenido('autocuidado.manifiesto.imagen')" alt="Flor rosada" class="block h-auto w-full" relacion="aspect-square" />
             <div class="px-6 sm:px-12 py-16 text-center">
                 <p class="flex items-center justify-center gap-3 text-xs font-medium uppercase tracking-[0.35em] text-helena-rosa-oscuro">
                     <span class="h-px w-8 bg-helena-rosa-oscuro/60"></span>{{ contenido('autocuidado.manifiesto.etiqueta') }}<span class="h-px w-8 bg-helena-rosa-oscuro/60"></span>

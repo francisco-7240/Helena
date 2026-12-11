@@ -1,7 +1,9 @@
 {{--
-    Carrusel de banners a pantalla completa de la portada. Recibe $imagenes (colección de CarruselImagen).
-    Cada banner ocupa todo el ancho y el alto visible bajo el menú; en el celular usa la imagen
-    vertical si la hay. Cambia solo cada 6 segundos, se pausa al pasar el mouse y se puede deslizar.
+    Carrusel de banners de la portada. Recibe $imagenes (colección de CarruselImagen).
+    Cada banner ocupa todo el ancho y se ve completo (la altura sigue la proporción de la imagen,
+    sin recortes); en el celular usa la imagen vertical si la hay. Todos los banners se apilan en
+    la misma celda de la grilla, así el carrusel toma la altura del banner visible.
+    Cambia solo cada 6 segundos, se pausa al pasar el mouse y se puede deslizar.
 --}}
 <section x-data="{
         actual: 0,
@@ -28,18 +30,18 @@
      @mouseenter="detener()" @mouseleave="iniciar()"
      @touchstart.passive="inicioToque = $event.touches[0].clientX" @touchend="soltar($event)"
      @keydown.arrow-left="anterior(); iniciar()" @keydown.arrow-right="siguiente(); iniciar()"
-     class="group relative h-[calc(100svh-5rem-1px)] min-h-[24rem] w-full overflow-hidden bg-helena-arena"
+     class="group relative grid w-full overflow-hidden bg-helena-arena"
      role="region" aria-roledescription="carrusel" aria-label="Banners destacados">
 
     @foreach ($imagenes as $indice => $imagen)
         <div x-show="actual === {{ $indice }}"
              x-transition:enter="transition duration-700 ease-out" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
              x-transition:leave="transition duration-700 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-             @class(['absolute inset-0', 'hidden' => ! $loop->first]) :class="{ 'hidden': false }"
+             @class(['[grid-area:1/1]', 'hidden' => ! $loop->first]) :class="{ 'hidden': false }"
              role="group" aria-roledescription="banner" aria-label="{{ $indice + 1 }} de {{ $imagenes->count() }}"
              :aria-hidden="actual !== {{ $indice }}">
             @if ($imagen->enlace)
-                <a href="{{ $imagen->enlace }}" class="block h-full w-full" @if (! str_starts_with($imagen->enlace, '/')) target="_blank" rel="noopener" @endif>
+                <a href="{{ $imagen->enlace }}" class="block" @if (! str_starts_with($imagen->enlace, '/')) target="_blank" rel="noopener" @endif>
             @endif
                 <picture>
                     @if ($imagen->imagen_movil)
@@ -47,7 +49,7 @@
                     @endif
                     <img src="{{ $imagen->url() }}" alt="{{ $imagen->descripcion }}"
                          @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif
-                         class="h-full w-full object-cover">
+                         class="block h-auto w-full">
                 </picture>
             @if ($imagen->enlace)
                 </a>

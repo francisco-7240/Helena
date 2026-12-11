@@ -24,7 +24,7 @@
                     @endforeach
                 </div>
             </div>
-            <x-foto :src="contenido('nosotros.historia.imagen')" alt="Fundadora de Helena Baüt junto a sus productos" class="aspect-square w-full md:h-full" />
+            <x-foto :src="contenido('nosotros.historia.imagen')" alt="Fundadora de Helena Baüt junto a sus productos" class="block h-auto w-full" relacion="aspect-square" />
         </div>
     </section>
 
@@ -62,7 +62,7 @@
                             <div @class(['mt-5 md:mt-0', 'md:col-start-1 md:row-start-1' => ! $izquierda, 'md:col-start-2 md:row-start-1' => $izquierda])>
                                 @if ($hito->imagenUrl())
                                     <img src="{{ $hito->imagenUrl() }}" alt="{{ $hito->titulo }}" loading="lazy"
-                                         @class(['aspect-[4/3] w-full max-w-md rounded-xl object-cover shadow-sm', 'md:ml-auto' => ! $izquierda])>
+                                         @class(['block h-auto w-full max-w-md rounded-xl shadow-sm', 'md:ml-auto' => ! $izquierda])>
                                 @else
                                     <div @class(['aspect-[4/3] w-full max-w-md rounded-xl bg-gradient-to-br from-helena-arena via-white/60 to-[#e6d6c8]', 'md:ml-auto' => ! $izquierda]) aria-hidden="true"></div>
                                 @endif
@@ -77,7 +77,7 @@
     {{-- Más allá del cabello --}}
     <section class="py-20">
         <div class="max-w-6xl mx-auto px-6 sm:px-12 grid items-center gap-12 md:grid-cols-[0.85fr_1fr]">
-            <x-foto :src="contenido('nosotros.mas_alla.imagen')" alt="Mujer con cabello rizado y flores" class="aspect-[4/5] w-full" />
+            <x-foto :src="contenido('nosotros.mas_alla.imagen')" alt="Mujer con cabello rizado y flores" class="block h-auto w-full" relacion="aspect-[4/5]" />
             <div>
                 <p class="text-xs sm:text-sm font-semibold text-helena-oscuro">{{ contenido('nosotros.mas_alla.etiqueta') }}</p>
                 <div class="mt-4 max-w-md space-y-4 text-sm sm:text-base leading-relaxed text-helena-oscuro/80">
