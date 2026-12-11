@@ -94,7 +94,7 @@
 
                             <div class="mt-3 flex flex-wrap items-center gap-4">
                                 <template x-if="fila.imagen_url">
-                                    <img :src="fila.imagen_url" alt="" class="h-16 w-16 rounded object-cover">
+                                    <img :src="fila.imagen_url" alt="" class="h-16 w-16 rounded bg-helena-crema object-contain">
                                 </template>
                                 <label class="text-xs font-medium text-stone-600">
                                     <span x-text="fila.imagen_url ? 'Cambiar imagen de este tamaño' : 'Imagen de este tamaño (opcional)'"></span>
@@ -119,7 +119,7 @@
                     <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
                         @foreach ($producto->imagenes as $imagen)
                             <div class="rounded-lg border border-stone-200 p-2 text-xs">
-                                <img src="{{ asset('storage/'.$imagen->imagen) }}" alt="" class="aspect-square w-full rounded object-cover">
+                                <img src="{{ asset('storage/'.$imagen->imagen) }}" alt="" class="aspect-square w-full rounded bg-helena-crema object-contain">
                                 <label class="mt-2 flex items-center gap-1">
                                     <input type="radio" name="portada_id" value="{{ $imagen->id }}" @checked($imagen->es_portada)> Portada
                                 </label>

@@ -1,6 +1,6 @@
 @props(['producto'])
 <a href="{{ route('tienda.producto', $producto) }}" class="group block">
-    <div class="relative aspect-[4/5] overflow-hidden rounded-lg bg-stone-100">
+    <div class="relative aspect-[4/5] overflow-hidden rounded-lg bg-helena-crema">
         <x-tienda.imagen :producto="$producto" class="h-full w-full transition duration-300 group-hover:scale-105" />
         @if ($producto->enOferta() || $producto->productoColores->contains(fn ($v) => $v->setRelation('producto', $producto)->enOferta()))
             <span class="absolute top-3 left-3 rounded-full bg-helena-verde px-2.5 py-1 text-xs font-semibold text-white">Oferta</span>

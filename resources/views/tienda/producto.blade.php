@@ -36,9 +36,9 @@
                 },
              }">
             <div>
-                <div class="aspect-square overflow-hidden rounded-xl bg-stone-100">
+                <div class="aspect-square overflow-hidden rounded-xl bg-helena-crema">
                     @if ($hayImagen)
-                        <img x-show="actual" :src="actual" src="{{ $inicial['imagen'] ?? $portada }}" alt="{{ $producto->nombre }}" class="h-full w-full object-cover">
+                        <img x-show="actual" :src="actual" src="{{ $inicial['imagen'] ?? $portada }}" alt="{{ $producto->nombre }}" class="h-full w-full object-contain">
                         <div x-show="!actual" x-cloak class="h-full w-full"><x-tienda.imagen :producto="$producto" url="" class="h-full w-full" /></div>
                     @else
                         <x-tienda.imagen :producto="$producto" class="h-full w-full" />
@@ -47,8 +47,8 @@
                 @if ($imagenes->count() > 1)
                     <div class="mt-4 grid grid-cols-5 gap-3">
                         @foreach ($imagenes as $url)
-                            <button type="button" @click="actual = @js($url)" class="aspect-square overflow-hidden rounded-md border-2" :class="actual === @js($url) ? 'border-helena-verde' : 'border-transparent'">
-                                <img src="{{ $url }}" alt="" class="h-full w-full object-cover">
+                            <button type="button" @click="actual = @js($url)" class="aspect-square overflow-hidden rounded-md border-2 bg-helena-crema" :class="actual === @js($url) ? 'border-helena-verde' : 'border-transparent'">
+                                <img src="{{ $url }}" alt="" class="h-full w-full object-contain">
                             </button>
                         @endforeach
                     </div>
