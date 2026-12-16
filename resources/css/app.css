@@ -14,3 +14,29 @@
 .escala-fluida {
     font-size: clamp(16px, 0.4vw + 12.5px, 21px);
 }
+
+/* Texto de las páginas legales (generado a partir de Markdown). */
+.texto-legal {
+    @apply text-sm sm:text-base leading-relaxed text-helena-oscuro/85;
+}
+.texto-legal h2 {
+    @apply mt-10 mb-3 font-serif text-2xl text-helena-oscuro;
+}
+.texto-legal h3 {
+    @apply mt-6 mb-2 font-semibold text-helena-oscuro;
+}
+.texto-legal p {
+    @apply my-3;
+}
+.texto-legal ul {
+    @apply my-3 list-disc space-y-1 pl-6;
+}
+.texto-legal ol {
+    @apply my-3 list-decimal space-y-1 pl-6;
+}
+.texto-legal strong {
+    @apply font-semibold text-helena-oscuro;
+}
+.texto-legal a {
+    @apply text-helena-verde underline;
+}

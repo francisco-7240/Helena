@@ -56,6 +56,7 @@ class Pedido extends Model
         'pago_estado',
         'pago_medio',
         'pagado_en',
+        'terminos_aceptados_en',
         'subtotal',
         'envio',
         'total',
@@ -67,6 +68,7 @@ class Pedido extends Model
         'envio' => 'decimal:2',
         'total' => 'decimal:2',
         'pagado_en' => 'datetime',
+        'terminos_aceptados_en' => 'datetime',
     ];
 
     /**

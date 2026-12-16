@@ -39,6 +39,11 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
+        <p class="mt-4 text-xs leading-relaxed text-gray-500">
+            Al crear tu cuenta aceptas los <a href="{{ route('terminos') }}" target="_blank" class="underline">términos y condiciones</a>
+            y autorizas el tratamiento de tus datos según la <a href="{{ route('politica-privacidad') }}" target="_blank" class="underline">política de privacidad</a>.
+        </p>
+
         <div class="flex items-center justify-end mt-4">
             <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
                 {{ __('Already registered?') }}

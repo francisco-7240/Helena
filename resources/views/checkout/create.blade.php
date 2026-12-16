@@ -136,7 +136,17 @@
                         <dd x-text="dinero(subtotal + (envio ?? 0))">@precio($subtotal)</dd>
                     </div>
                 </dl>
-                <button @disabled($metodos === []) class="mt-6 w-full rounded-full bg-helena-oscuro px-6 py-3 text-sm font-semibold text-white hover:bg-helena-verde disabled:cursor-not-allowed disabled:opacity-40">
+                <label class="mt-6 flex items-start gap-3 text-xs leading-relaxed text-stone-600">
+                    <input type="checkbox" name="acepto_terminos" value="1" required @checked(old('acepto_terminos'))
+                           class="mt-0.5 rounded border-gray-300 text-helena-verde focus:ring-helena-verde">
+                    <span>
+                        Acepto los <a href="{{ route('terminos') }}" target="_blank" class="text-helena-verde underline">términos y condiciones</a>
+                        y autorizo el tratamiento de mis datos personales según la
+                        <a href="{{ route('politica-privacidad') }}" target="_blank" class="text-helena-verde underline">política de privacidad</a>.
+                    </span>
+                </label>
+                <x-input-error :messages="$errors->get('acepto_terminos')" class="mt-1" />
+                <button @disabled($metodos === []) class="mt-4 w-full rounded-full bg-helena-oscuro px-6 py-3 text-sm font-semibold text-white hover:bg-helena-verde disabled:cursor-not-allowed disabled:opacity-40">
                     {{ $metodos === [] ? 'Pago no disponible' : 'Confirmar y pagar' }}
                 </button>
             </aside>

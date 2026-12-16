@@ -34,6 +34,7 @@ class CarritoYCheckoutTest extends TestCase
             'departamento' => 'Bogotá D.C.',
             'ciudad' => 'Bogotá',
             'metodo_pago' => 'wompi',
+            'acepto_terminos' => '1',
         ];
     }
 
@@ -93,6 +94,7 @@ class CarritoYCheckoutTest extends TestCase
             'precio' => 25,
         ]);
         $this->assertSame(3, $variante->fresh()->stock);
+        $this->assertNotNull($pedido->terminos_aceptados_en);
 
         $this->get(route('checkout.confirmacion', $pedido))->assertOk()->assertSee($pedido->codigo);
     }
@@ -122,6 +124,17 @@ class CarritoYCheckoutTest extends TestCase
         $this->withSession(['carrito' => [$variante->id => 1]])
             ->post(route('checkout.store'), [...$this->datosEnvio(), 'departamento' => 'Narnia'])
             ->assertSessionHasErrors('departamento');
+    }
+
+    public function test_el_checkout_exige_aceptar_los_terminos(): void
+    {
+        $variante = Producto::factory()->conStock(5)->create()->productoColores->first();
+
+        $this->withSession(['carrito' => [$variante->id => 1]])
+            ->post(route('checkout.store'), [...$this->datosEnvio(), 'acepto_terminos' => null])
+            ->assertSessionHasErrors('acepto_terminos');
+
+        $this->assertDatabaseCount('pedidos', 0);
     }
 
     public function test_el_checkout_falla_si_no_hay_stock_suficiente(): void

@@ -39,6 +39,10 @@
                 <textarea id="mensaje" name="mensaje" rows="5" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('mensaje') }}</textarea>
                 <x-input-error :messages="$errors->get('mensaje')" class="mt-1" />
             </div>
+            <p class="text-xs leading-relaxed text-stone-500">
+                Al enviar este mensaje autorizas el tratamiento de tus datos para responder tu solicitud, según nuestra
+                <a href="{{ route('politica-privacidad') }}" target="_blank" class="text-helena-verde underline">política de privacidad</a>.
+            </p>
             <button class="w-full rounded-full bg-helena-oscuro px-6 py-3 text-sm font-semibold text-white hover:bg-helena-verde">Enviar mensaje</button>
         </form>
     </div>

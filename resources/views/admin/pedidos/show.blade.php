@@ -44,6 +44,9 @@
 
             <div class="rounded-xl bg-white p-6 shadow-sm text-sm">
                 <p class="font-semibold">Cliente</p>
+                @if ($pedido->terminos_aceptados_en)
+                    <p class="mt-1 text-xs text-stone-500">Aceptó los términos y el tratamiento de datos el {{ $pedido->terminos_aceptados_en->format('d/m/Y H:i') }}.</p>
+                @endif
                 @if ($pedido->user)
                     <p class="mt-1">Cuenta registrada: {{ $pedido->user->name }} ({{ $pedido->user->email }})</p>
                 @else

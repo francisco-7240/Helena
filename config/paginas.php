@@ -15,6 +15,8 @@
 |             blanco separa párrafos donde la vista lo admite)
 |   imagen  - ruta pública de la imagen (se reemplaza subiendo un archivo)
 |   numero  - valor numérico
+|   documento - texto largo con formato simple (## títulos, - listas, **negrita**),
+|               para páginas como las políticas legales
 |
 | "defecto" es el valor que se muestra mientras el administrador no lo cambie.
 | En la página "general", "config" indica qué valor de config('tienda') reemplaza.
@@ -293,6 +295,36 @@ return [
                     'texto' => $parrafo('Texto', 'Cuídalo, escúchalo y celebra su naturaleza. Creemos en un cuidado capilar real, natural y respetuoso, que te ayude a sentirte bien por dentro y por fuera.'),
                     'boton' => $texto('Texto del botón', 'Explora nuestros productos'),
                     'imagen' => $imagen('Imagen', 'storage/Cuidado_capilar/flor_rosada_manifiesto.png'),
+                ],
+            ],
+        ],
+    ],
+
+    'privacidad' => [
+        'titulo' => 'Política de privacidad',
+        'ruta' => 'politica-privacidad',
+        'secciones' => [
+            'documento' => [
+                'titulo' => 'Política de privacidad y tratamiento de datos',
+                'campos' => [
+                    'titulo' => $texto('Título de la página', 'Política de privacidad y tratamiento de datos personales'),
+                    'actualizado' => $texto('Fecha de la última actualización', '16 de diciembre de 2026'),
+                    'contenido' => ['etiqueta' => 'Contenido', 'tipo' => 'documento', 'defecto' => file_get_contents(__DIR__.'/../resources/legal/privacidad.md')],
+                ],
+            ],
+        ],
+    ],
+
+    'terminos' => [
+        'titulo' => 'Términos y condiciones',
+        'ruta' => 'terminos',
+        'secciones' => [
+            'documento' => [
+                'titulo' => 'Términos y condiciones',
+                'campos' => [
+                    'titulo' => $texto('Título de la página', 'Términos y condiciones'),
+                    'actualizado' => $texto('Fecha de la última actualización', '16 de diciembre de 2026'),
+                    'contenido' => ['etiqueta' => 'Contenido', 'tipo' => 'documento', 'defecto' => file_get_contents(__DIR__.'/../resources/legal/terminos.md')],
                 ],
             ],
         ],

@@ -80,7 +80,8 @@ class CheckoutController extends Controller
             $envio = $this->envios->costo($request->validated('departamento'), $request->validated('ciudad'));
 
             $pedido = Pedido::create([
-                ...$request->validated(),
+                ...$request->safe()->except('acepto_terminos'),
+                'terminos_aceptados_en' => now(),
                 'user_id' => $request->user()?->id,
                 'codigo' => Pedido::generarCodigo(),
                 'subtotal' => $subtotal,

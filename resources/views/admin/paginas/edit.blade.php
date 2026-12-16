@@ -29,7 +29,7 @@
                             $original = $campo['defecto'] ?? null;
                         @endphp
 
-                        <div @class(['md:col-span-2' => in_array($campo['tipo'], ['parrafo', 'imagen'])])>
+                        <div @class(['md:col-span-2' => in_array($campo['tipo'], ['parrafo', 'imagen', 'documento'])])>
                             <x-input-label :for="$nombre" :value="$campo['etiqueta']" />
 
                             @switch($campo['tipo'])
@@ -56,6 +56,15 @@
                                     <textarea id="{{ $nombre }}" name="{{ $nombre }}" rows="{{ max(2, min(8, substr_count((string) $valor, "\n") + 2)) }}"
                                               placeholder="{{ $original }}"
                                               class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm">{{ old($nombre, $valor) }}</textarea>
+                                    @break
+
+                                @case('documento')
+                                    <p class="mt-1 text-xs text-stone-500">
+                                        Formato: <code>## Título</code> para subtítulos, <code>- texto</code> para listas, <code>**texto**</code> para negrita y una línea en blanco entre párrafos.
+                                        Las marcas <code>{tienda}</code>, <code>{correo}</code>, <code>{telefono}</code>, <code>{direccion}</code> y <code>{ciudad}</code> se reemplazan por los datos de la Configuración general.
+                                    </p>
+                                    <textarea id="{{ $nombre }}" name="{{ $nombre }}" rows="24"
+                                              class="mt-2 block w-full rounded-md border-gray-300 font-mono text-xs leading-relaxed shadow-sm">{{ old($nombre, $valor) }}</textarea>
                                     @break
 
                                 @case('numero')

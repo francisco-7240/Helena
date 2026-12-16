@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 // Tienda pública
 Route::get('/', [TiendaController::class, 'inicio'])->name('inicio');
 Route::get('/nosotros', [TiendaController::class, 'nosotros'])->name('nosotros');
+Route::view('/politica-de-privacidad', 'tienda.legal', ['pagina' => 'privacidad'])->name('politica-privacidad');
+Route::view('/terminos-y-condiciones', 'tienda.legal', ['pagina' => 'terminos'])->name('terminos');
 Route::view('/autocuidado', 'tienda.autocuidado')->name('autocuidado');
 Route::get('/cuidado-capilar', [TiendaController::class, 'cuidadoCapilar'])->name('cuidado-capilar');
 Route::get('/tienda', [TiendaController::class, 'catalogo'])->name('tienda.catalogo');

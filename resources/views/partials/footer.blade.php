@@ -42,7 +42,11 @@
         </div>
 
         <div class="mt-14 border-t border-white/20 pt-6 text-center text-xs text-white/50">
-            © {{ date('Y') }} {{ config('tienda.nombre') }}. Todos los derechos reservados.
+            <p>© {{ date('Y') }} {{ config('tienda.nombre') }}. Todos los derechos reservados.</p>
+            <p class="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+                <a href="{{ route('terminos') }}" class="hover:text-white">Términos y condiciones</a>
+                <a href="{{ route('politica-privacidad') }}" class="hover:text-white">Política de privacidad y tratamiento de datos</a>
+            </p>
         </div>
     </div>
 </footer>

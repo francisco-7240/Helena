@@ -136,6 +136,7 @@ class PaginaController extends Controller
                 'imagen' => ['nullable', 'image', 'max:5120'],
                 'numero' => ['nullable', 'numeric', 'min:0'],
                 'parrafo' => ['nullable', 'string', 'max:5000'],
+                'documento' => ['nullable', 'string', 'max:60000'],
                 default => ['nullable', 'string', 'max:255'],
             };
         }

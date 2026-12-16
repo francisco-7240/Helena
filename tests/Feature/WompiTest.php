@@ -44,6 +44,7 @@ class WompiTest extends TestCase
             'departamento' => 'Huila',
             'ciudad' => 'Neiva',
             'metodo_pago' => 'wompi',
+            'acepto_terminos' => '1',
         ];
     }
 

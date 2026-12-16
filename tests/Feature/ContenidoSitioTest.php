@@ -132,4 +132,35 @@ class ContenidoSitioTest extends TestCase
         $this->assertSame('hola@helena.test', config('tienda.email'));
         $this->get(route('inicio'))->assertSee('hola@helena.test');
     }
+
+    public function test_las_politicas_se_muestran_con_los_datos_de_la_tienda(): void
+    {
+        config(['tienda.email' => 'hola@helena.test']);
+
+        $this->get(route('politica-privacidad'))
+            ->assertOk()
+            ->assertSee('Política de privacidad y tratamiento de datos personales')
+            ->assertSee('hola@helena.test')
+            ->assertDontSee('{correo}');
+
+        $this->get(route('terminos'))
+            ->assertOk()
+            ->assertSee('Derecho de retracto')
+            ->assertDontSee('{tienda}');
+    }
+
+    public function test_el_admin_edita_una_politica_sin_permitir_html(): void
+    {
+        $this->actingAs($this->admin())
+            ->put(route('admin.paginas.update', 'privacidad'), [
+                'privacidad__documento__contenido' => "## Nueva sección\n\nEscríbenos a {correo}. <script>alert(1)</script>",
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->get(route('politica-privacidad'))
+            ->assertOk()
+            ->assertSee('<h2>Nueva sección</h2>', false)
+            ->assertSee(config('tienda.email'))
+            ->assertDontSee('<script>alert(1)</script>', false);
+    }
 }
