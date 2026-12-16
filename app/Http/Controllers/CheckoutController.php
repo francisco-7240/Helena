@@ -50,9 +50,9 @@ class CheckoutController extends Controller
 
             $items = [];
             foreach ($variantes as $variante) {
-                $cantidad = $contenido[$variante->id];
+                $cantidad = (int) $contenido[$variante->id];
 
-                if (! $variante->producto?->estado || $variante->stock < $cantidad) {
+                if ($cantidad < 1 || $cantidad > Carrito::CANTIDAD_MAXIMA || ! $variante->producto?->estado || $variante->stock < $cantidad) {
                     throw ValidationException::withMessages([
                         'carrito' => "No hay stock suficiente de «{$variante->producto?->nombre}». Revisa tu carrito.",
                     ]);

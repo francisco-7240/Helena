@@ -137,6 +137,72 @@ class CarritoYCheckoutTest extends TestCase
         $this->assertDatabaseCount('pedidos', 0);
     }
 
+    public function test_el_total_lo_calcula_el_servidor_aunque_el_formulario_envie_otros_valores(): void
+    {
+        TarifaEnvio::query()->update(['costo' => 10]);
+        $variante = Producto::factory()->conStock(5)->create(['precio' => 30, 'precio_oferta' => null])->productoColores->first();
+
+        $this->withSession(['carrito' => [$variante->id => 2]])
+            ->post(route('checkout.store'), [
+                ...$this->datosEnvio(),
+                'precio' => 1,
+                'subtotal' => 1,
+                'envio' => 0,
+                'total' => 1,
+                'estado' => 'pagado',
+                'items' => [['producto_color_id' => $variante->id, 'precio' => 1, 'cantidad' => 2]],
+            ]);
+
+        $pedido = Pedido::sole();
+        $this->assertEquals(60, $pedido->subtotal);
+        $this->assertEquals(10, $pedido->envio);
+        $this->assertEquals(70, $pedido->total);
+        $this->assertSame('pendiente', $pedido->estado);
+        $this->assertEquals(30, $pedido->items()->sole()->precio);
+    }
+
+    public function test_las_cantidades_deben_ser_enteros_positivos_y_razonables(): void
+    {
+        $variante = Producto::factory()->conStock(500)->create()->productoColores->first();
+
+        foreach ([0, -1, 100, 'abc', 1.5] as $cantidad) {
+            $this->post(route('carrito.agregar'), ['producto_color_id' => $variante->id, 'cantidad' => $cantidad])
+                ->assertSessionHasErrors('cantidad');
+        }
+
+        $this->post(route('carrito.agregar'), ['producto_color_id' => 999999, 'cantidad' => 1])
+            ->assertSessionHasErrors('producto_color_id');
+
+        $this->assertNull(session('carrito'));
+    }
+
+    public function test_no_se_puede_comprar_un_producto_inactivo(): void
+    {
+        $producto = Producto::factory()->conStock(5)->create();
+        $variante = $producto->productoColores->first();
+        $producto->update(['estado' => false]);
+
+        $this->post(route('carrito.agregar'), ['producto_color_id' => $variante->id, 'cantidad' => 1])
+            ->assertSessionHasErrors('producto_color_id');
+
+        $this->withSession(['carrito' => [$variante->id => 1]])
+            ->post(route('checkout.store'), $this->datosEnvio())
+            ->assertSessionHasErrors('carrito');
+
+        $this->assertDatabaseCount('pedidos', 0);
+    }
+
+    public function test_una_cantidad_manipulada_en_la_sesion_no_genera_pedido(): void
+    {
+        $variante = Producto::factory()->conStock(500)->create()->productoColores->first();
+
+        $this->withSession(['carrito' => [$variante->id => 400]])
+            ->post(route('checkout.store'), $this->datosEnvio())
+            ->assertSessionHasErrors('carrito');
+
+        $this->assertDatabaseCount('pedidos', 0);
+    }
+
     public function test_el_checkout_falla_si_no_hay_stock_suficiente(): void
     {
         $variante = Producto::factory()->conStock(1)->create()->productoColores->first();

@@ -30,7 +30,7 @@ class CarritoController extends Controller
     {
         $datos = $request->validate([
             'producto_color_id' => ['required', 'integer', 'exists:producto_colores,id'],
-            'cantidad' => ['required', 'integer', 'min:1', 'max:99'],
+            'cantidad' => ['required', 'integer', 'min:1', 'max:'.Carrito::CANTIDAD_MAXIMA],
         ]);
 
         $variante = ProductoColor::with('producto')->findOrFail($datos['producto_color_id']);
@@ -47,7 +47,7 @@ class CarritoController extends Controller
     public function actualizar(Request $request, int $variante): RedirectResponse
     {
         $datos = $request->validate([
-            'cantidad' => ['required', 'integer', 'min:0', 'max:99'],
+            'cantidad' => ['required', 'integer', 'min:0', 'max:'.Carrito::CANTIDAD_MAXIMA],
         ]);
 
         $this->carrito->actualizar($variante, $datos['cantidad']);

@@ -17,6 +17,9 @@ class Carrito
 {
     private const CLAVE = 'carrito';
 
+    /** Unidades máximas de una misma variante por pedido. */
+    public const CANTIDAD_MAXIMA = 99;
+
     public function __construct(private Store $session) {}
 
     /**
@@ -31,7 +34,7 @@ class Carrito
     {
         $contenido = $this->contenido();
         $actual = $contenido[$variante->id] ?? 0;
-        $contenido[$variante->id] = min($actual + $cantidad, $variante->stock);
+        $contenido[$variante->id] = min($actual + $cantidad, $variante->stock, self::CANTIDAD_MAXIMA);
 
         $this->guardar($contenido);
     }
@@ -48,7 +51,7 @@ class Carrito
             unset($contenido[$varianteId]);
         } else {
             $variante = ProductoColor::find($varianteId);
-            $contenido[$varianteId] = min($cantidad, $variante?->stock ?? 0);
+            $contenido[$varianteId] = $variante?->producto?->estado ? min($cantidad, $variante->stock, self::CANTIDAD_MAXIMA) : 0;
         }
 
         $this->guardar($contenido);
@@ -92,7 +95,7 @@ class Carrito
             ->filter(fn (ProductoColor $v) => $v->producto?->estado);
 
         return $variantes->map(function (ProductoColor $variante) use ($contenido) {
-            $cantidad = $contenido[$variante->id];
+            $cantidad = (int) $contenido[$variante->id];
             $precio = $variante->precioFinal();
 
             return (object) [

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Pedido;
 use App\Models\Producto;
 use App\Models\ProductoColor;
+use App\Models\User;
 use App\Services\Wompi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -327,6 +328,37 @@ class WompiTest extends TestCase
 
         $this->assertSame('pagado', $pedido->fresh()->estado);
         $this->get(route('checkout.confirmacion', $pedido))->assertSee('Recibimos el pago');
+    }
+
+    public function test_la_url_de_retorno_no_marca_el_pago_si_wompi_no_lo_confirma(): void
+    {
+        [$pedido] = $this->pedidoPendiente();
+
+        Http::fake([
+            'sandbox.wompi.co/v1/transactions/*' => Http::response(['data' => [
+                'id' => 'tx-otro',
+                'reference' => 'HEL-OTRO',
+                'amount_in_cents' => (int) round($pedido->total * 100),
+                'status' => 'APPROVED',
+            ]]),
+        ]);
+
+        // Aunque la URL diga "APPROVED", la transacción consultada en Wompi es de otro pedido.
+        $this->get(route('pago.wompi.retorno', ['pedido' => $pedido, 'id' => 'tx-otro', 'status' => 'APPROVED']));
+
+        $this->assertSame('pendiente', $pedido->fresh()->estado);
+    }
+
+    public function test_otro_cliente_no_puede_ver_ni_pagar_un_pedido_ajeno(): void
+    {
+        $pedido = Pedido::factory()->for(User::factory())->create(['metodo_pago' => 'wompi']);
+        $intruso = User::factory()->create();
+
+        $this->actingAs($intruso)->get(route('checkout.confirmacion', $pedido))->assertNotFound();
+        $this->actingAs($intruso)->get(route('pago.wompi', $pedido))->assertNotFound();
+        $this->actingAs($intruso)->get(route('pago.wompi.retorno', $pedido))->assertNotFound();
+        $this->actingAs($intruso)->post(route('pago.wompi.verificar', $pedido))->assertNotFound();
+        $this->actingAs($intruso)->get(route('pedidos.show', $pedido))->assertNotFound();
     }
 
     public function test_los_pedidos_de_wompi_vencidos_se_cancelan_y_devuelven_el_stock(): void
