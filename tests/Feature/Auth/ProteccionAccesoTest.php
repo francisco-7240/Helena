@@ -95,4 +95,16 @@ class ProteccionAccesoTest extends TestCase
 
         Http::assertSent(fn ($peticion) => $peticion['secret'] === 'secreto' && $peticion['response'] === 'bueno');
     }
+
+    public function test_las_pantallas_y_mensajes_de_acceso_estan_en_espanol(): void
+    {
+        $this->get('/login')->assertSee('Iniciar sesión')->assertSee('¿Olvidaste tu contraseña?')->assertDontSee('Log in');
+        $this->get('/register')->assertSee('Crear cuenta')->assertDontSee('Already registered?');
+
+        $usuario = User::factory()->create();
+        $this->post('/login', ['email' => $usuario->email, 'password' => 'incorrecta'])
+            ->assertSessionHasErrors(['email' => 'Estas credenciales no coinciden con nuestros registros.']);
+
+        $this->post('/register', [])->assertSessionHasErrors(['email' => 'El campo correo electrónico es obligatorio.']);
+    }
 }
