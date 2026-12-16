@@ -39,6 +39,8 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
+        <x-turnstile />
+
         <p class="mt-4 text-xs leading-relaxed text-gray-500">
             Al crear tu cuenta aceptas los <a href="{{ route('terminos') }}" target="_blank" class="underline">términos y condiciones</a>
             y autorizas el tratamiento de tus datos según la <a href="{{ route('politica-privacidad') }}" target="_blank" class="underline">política de privacidad</a>.
