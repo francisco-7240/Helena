@@ -32,7 +32,7 @@
                         <td class="px-4 py-3 text-right">
                             @unless ($usuario->is(auth()->user()))
                                 <form method="POST" action="{{ route('admin.usuarios.update', $usuario) }}"
-                                      onsubmit="return confirm(@js($esAdmin ? '¿Quitar el rol de administrador a '.$usuario->name.'?' : '¿Dar acceso al panel de administración a '.$usuario->name.'?'))">
+                                      data-confirmar="{{ $esAdmin ? '¿Quitar el rol de administrador a '.$usuario->name.'?' : '¿Dar acceso al panel de administración a '.$usuario->name.'?' }}">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="admin" value="{{ $esAdmin ? 0 : 1 }}">

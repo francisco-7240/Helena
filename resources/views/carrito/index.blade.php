@@ -28,7 +28,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <label for="cantidad-{{ $linea->variante->id }}" class="sr-only">Cantidad</label>
-                                        <input id="cantidad-{{ $linea->variante->id }}" type="number" name="cantidad" value="{{ $linea->cantidad }}" min="0" max="{{ $linea->variante->stock }}" class="w-20 rounded-md border-stone-300 text-sm" onchange="this.form.submit()">
+                                        <input id="cantidad-{{ $linea->variante->id }}" type="number" name="cantidad" value="{{ $linea->cantidad }}" min="0" max="{{ $linea->variante->stock }}" class="w-20 rounded-md border-stone-300 text-sm" data-enviar-al-cambiar>
                                     </form>
                                     <p class="w-24 text-right font-semibold">@precio($linea->subtotal)</p>
                                     <form method="POST" action="{{ route('carrito.eliminar', $linea->variante->id) }}">

@@ -33,6 +33,6 @@
     </div>
 
     @unless ($sandbox)
-        <script>setTimeout(() => document.getElementById('pago-wompi').submit(), 1500);</script>
+        <div data-enviar-formulario-en="pago-wompi" data-espera="1500" hidden></div>
     @endunless
 </x-tienda-layout>

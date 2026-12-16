@@ -47,7 +47,7 @@
                     </form>
                 </div>
                 @if ($pedido->pago_estado === 'PENDING')
-                    <script>setTimeout(() => window.location.reload(), 20000);</script>
+                    <div data-recargar-en="20000" hidden></div>
                 @endif
             @else
                 <h1 class="mt-4 font-serif text-4xl font-semibold">¡Gracias por tu compra!</h1>
