@@ -76,7 +76,7 @@ class CategoriaController extends Controller
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('categorias', 'slug')->ignore($categoria)],
             'descripcion' => ['nullable', 'string'],
             'categoria_padre_id' => ['nullable', 'integer', Rule::exists('categorias', 'id'), Rule::notIn([$categoria?->id])],
-            'imagen' => ['nullable', 'image', 'max:2048'],
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
             'estado' => ['boolean'],
         ]);
 

@@ -133,7 +133,7 @@ class PaginaController extends Controller
             $nombre = $this->nombreInput($clave);
 
             $reglas[$nombre] = match ($campo['tipo']) {
-                'imagen' => ['nullable', 'image', 'max:5120'],
+                'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
                 'numero' => ['nullable', 'numeric', 'min:0'],
                 'parrafo' => ['nullable', 'string', 'max:5000'],
                 'documento' => ['nullable', 'string', 'max:60000'],

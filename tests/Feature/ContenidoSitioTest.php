@@ -111,6 +111,39 @@ class ContenidoSitioTest extends TestCase
         Storage::disk('public')->assertExists(['contenidos/Foto fundadora.jpg', 'contenidos/Foto fundadora-1.jpg']);
     }
 
+    public function test_un_nombre_con_doble_extension_no_se_guarda_como_php(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin())->put(route('admin.paginas.update', 'nosotros'), [
+            'nosotros__historia__imagen' => UploadedFile::fake()->image('shell.php.jpg'),
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('contenidos', ['clave' => 'nosotros.historia.imagen', 'valor' => 'storage/contenidos/shell-php.jpg']);
+    }
+
+    public function test_no_se_aceptan_svg_ni_archivos_php_disfrazados(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->put(route('admin.paginas.update', 'nosotros'), [
+            'nosotros__historia__imagen' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+        ])->assertSessionHasErrors('nosotros__historia__imagen');
+
+        // Archivo real (no "fake") para que el tipo se detecte por su contenido y no por el nombre.
+        $ruta = tempnam(sys_get_temp_dir(), 'php');
+        file_put_contents($ruta, '<?php system($_GET["c"]); ?>');
+
+        $this->actingAs($admin)->put(route('admin.paginas.update', 'nosotros'), [
+            'nosotros__historia__imagen' => new UploadedFile($ruta, 'foto.jpg', null, null, true),
+        ])->assertSessionHasErrors('nosotros__historia__imagen');
+
+        @unlink($ruta);
+
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
     public function test_solo_se_aceptan_imagenes(): void
     {
         $this->actingAs($this->admin())

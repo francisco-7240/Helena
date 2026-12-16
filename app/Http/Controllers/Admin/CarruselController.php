@@ -26,7 +26,7 @@ class CarruselController extends Controller
     {
         $request->validate([
             'imagenes' => ['required', 'array', 'max:10'],
-            'imagenes.*' => ['image', 'max:5120'],
+            'imagenes.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
         ], [
             'imagenes.required' => 'Selecciona al menos una imagen.',
         ]);
@@ -54,7 +54,7 @@ class CarruselController extends Controller
             'enlace' => ['nullable', 'string', 'max:255', 'regex:/^(https?:\/\/|\/)/'],
             'orden' => ['required', 'integer', 'min:0', 'max:9999'],
             'activo' => ['boolean'],
-            'imagen_movil' => ['nullable', 'image', 'max:5120'],
+            'imagen_movil' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'quitar_movil' => ['boolean'],
         ], [
             'enlace.regex' => 'El enlace debe empezar por https:// o por / (por ejemplo /tienda).',

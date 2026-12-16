@@ -64,7 +64,7 @@ class HistoriaController extends Controller
             'titulo' => ['required', 'string', 'max:255'],
             'texto' => ['nullable', 'string', 'max:2000'],
             'orden' => ['nullable', 'integer', 'min:0', 'max:9999'],
-            'imagen' => ['nullable', 'image', 'max:5120'],
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
             'quitar_imagen' => ['nullable', 'boolean'],
         ]);
 

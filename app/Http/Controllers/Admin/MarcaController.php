@@ -69,7 +69,7 @@ class MarcaController extends Controller
             'nombre' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('marcas', 'slug')->ignore($marca)],
             'descripcion' => ['nullable', 'string'],
-            'imagen' => ['nullable', 'image', 'max:2048'],
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
             'estado' => ['boolean'],
         ]);
 
