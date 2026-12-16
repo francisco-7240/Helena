@@ -8,6 +8,7 @@ use App\Models\Producto;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -28,6 +29,59 @@ class AdminTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('admin.dashboard'))
             ->assertForbidden();
+    }
+
+    public function test_todas_las_rutas_del_panel_exigen_ser_administrador(): void
+    {
+        $rutasDelPanel = collect(Route::getRoutes()->getRoutes())
+            ->filter(fn ($ruta) => str_starts_with((string) $ruta->getName(), 'admin.'));
+
+        $this->assertNotEmpty($rutasDelPanel);
+
+        foreach ($rutasDelPanel as $ruta) {
+            $this->assertContains('admin', $ruta->gatherMiddleware(), "La ruta {$ruta->getName()} no exige ser administrador.");
+        }
+    }
+
+    public function test_un_cliente_no_puede_crear_ni_borrar_en_el_panel(): void
+    {
+        $cliente = User::factory()->create();
+        $producto = Producto::factory()->create();
+
+        $this->actingAs($cliente)->post(route('admin.productos.store'), ['nombre' => 'Intruso'])->assertForbidden();
+        $this->actingAs($cliente)->delete(route('admin.productos.destroy', $producto))->assertForbidden();
+        $this->actingAs($cliente)->patch(route('admin.usuarios.update', $cliente), ['admin' => 1])->assertForbidden();
+
+        $this->assertModelExists($producto);
+        $this->assertFalse($cliente->fresh()->esAdmin());
+    }
+
+    public function test_un_usuario_registrado_nunca_recibe_el_rol_de_administrador(): void
+    {
+        Role::findOrCreate('admin');
+
+        $this->post(route('register'), [
+            'name' => 'Nuevo',
+            'email' => 'nuevo@example.com',
+            'password' => 'password-seguro-123',
+            'password_confirmation' => 'password-seguro-123',
+            'is_admin' => 1,
+            'role' => 'admin',
+            'roles' => ['admin'],
+        ]);
+
+        $this->assertFalse(User::where('email', 'nuevo@example.com')->sole()->esAdmin());
+    }
+
+    public function test_el_comando_hace_administrador_a_un_usuario(): void
+    {
+        $usuario = User::factory()->create(['email' => 'duena@example.com']);
+
+        $this->artisan('usuarios:hacer-admin', ['email' => 'duena@example.com'])->assertSuccessful();
+        $this->artisan('usuarios:hacer-admin', ['email' => 'nadie@example.com'])->assertFailed();
+
+        $this->assertTrue($usuario->fresh()->esAdmin());
+        $this->actingAs($usuario->fresh())->get(route('admin.dashboard'))->assertOk();
     }
 
     public function test_un_invitado_es_redirigido_al_login(): void

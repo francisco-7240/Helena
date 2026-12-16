@@ -1,11 +1,13 @@
 <?php
 
 use App\Models\Pedido;
+use App\Models\User;
 use App\Services\Wompi;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
+use Spatie\Permission\Models\Role;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -44,5 +46,24 @@ Artisan::command('pedidos:cancelar-vencidos', function (Wompi $wompi) {
 
     $this->info("Pedidos vencidos cancelados: {$cancelados}");
 })->purpose('Cancela los pedidos de Wompi que no se pagaron a tiempo y devuelve su stock');
+
+/*
+ * Da el rol de administrador a un usuario ya registrado: php artisan usuarios:hacer-admin correo@ejemplo.com
+ */
+Artisan::command('usuarios:hacer-admin {email}', function (string $email) {
+    $usuario = User::where('email', $email)->first();
+
+    if (! $usuario) {
+        $this->error("No existe un usuario con el correo {$email}.");
+
+        return 1;
+    }
+
+    Role::findOrCreate('admin');
+    $usuario->assignRole('admin');
+    $this->info("{$usuario->name} ({$email}) ahora es administrador.");
+
+    return 0;
+})->purpose('Da el rol de administrador a un usuario existente');
 
 Schedule::command('pedidos:cancelar-vencidos')->everyTenMinutes()->withoutOverlapping();

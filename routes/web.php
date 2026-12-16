@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Panel de administración
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Admin\DashboardController::class)->name('dashboard');
     Route::resource('categorias', Admin\CategoriaController::class)->except('show')->parameters(['categorias' => 'categoria']);
     Route::resource('marcas', Admin\MarcaController::class)->except('show')->parameters(['marcas' => 'marca']);
